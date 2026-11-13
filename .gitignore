@@ -1,0 +1,19 @@
+# Compiled files
+*.class
+out/
+target/
+build/
+bin/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Logs and packages
+*.log
+*.jar
+!lib/*.jar
+
+# OS
+.DS_Store
+Thumbs.db
