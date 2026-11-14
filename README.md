@@ -29,7 +29,8 @@ Anyone who has organized an intramural league knows how it goes. The schedule li
 
 - **Leagues:** create a league for any sport and season, edit it, or delete it when it's done
 - **Teams:** add teams to a league by typing their names
-- **Schedule:** plan games with a date, time and location
+- **Rosters:** add players to each team with their name, student number and email
+- **Schedule:** plan games with a date, time and location, shown as a real week calendar
 - **Results:** enter the final score once a game is played
 - **Standings:** wins, losses and points update on their own every time a result is saved
 
@@ -55,6 +56,33 @@ The logo is a court seen from above, with the ball sitting right on the line. Th
 | Titles and body text | Archivo |
 
 Both fonts are free on Google Fonts and load in JavaFX through CSS.
+
+### Screens
+
+Home is the cover of the app, with a tall green panel you only see there. Once you open a league, every section gets its own colour band across the top, its own court drawing and its own layout. That way you always know where you are.
+
+| # | Screen | Band | What it does |
+| --- | --- | --- | --- |
+| M1 | Home | Green side panel | Lists every league. Open one or start a new one. |
+| M2 | League setup | Ink | League details on the left, teams as tiles on the right. |
+| M2b | Team roster | Dialog | Add or remove a team's players. |
+| M3 | Schedule | Lime | The week as a calendar, one column per day. |
+| M3b | Game form | Dialog | Schedule a game or edit one. |
+| M4 | Enter result | Dialog | Type in the final score. The standings update on save. |
+| M5 | Standings | Green | Podium for the top 3, full table below. |
+
+Screenshots of each screen are coming once the mockups are final.
+
+## Data model
+
+| Table | Columns |
+| --- | --- |
+| League | id, name, sport, season, location |
+| Team | id, league_id, name |
+| Player | id, team_id, name, student_number, email |
+| Game | id, league_id, home_team_id, away_team_id, date, time, location, home_score, away_score |
+
+Standings aren't stored. They're worked out from the Game table every time, so they can't get out of sync.
 
 ## Built with
 
