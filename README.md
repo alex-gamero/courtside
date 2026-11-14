@@ -53,11 +53,13 @@ Top three on the podium, full table below.
 
 ## Design
 
-<img src="docs/images/icon.svg" alt="Courtside app icon" width="88" align="left">
+<p align="center">
+  <img src="docs/images/icon.svg" alt="Courtside app icon" width="120">
+</p>
 
 The logo is a court seen from above, with the ball sitting right on the line. That's where the name comes from. Type is Big Shoulders Display for headings and Archivo for everything else.
 
-<br clear="left">
+<br>
 
 <img src="docs/images/palette.svg" alt="Courtside colour palette" width="100%">
 
@@ -70,3 +72,4 @@ Group 1, CST8412 Section 300, Algonquin College, Fall 2026.
 | Alex Gamero | Design and mockups |
 | Leon Wojciechowski | Purpose, features and database |
 | Mai Quang | Use cases and workflows |
+| Helena Porras | Accessibility, testing and final review |
