@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- M1 Home: the cover of the app. Green panel on the left, league list on the right. -->
+<HBox xmlns:fx="http://javafx.com/fxml" fx:controller="ca.algonquin.courtside.ui.HomeController" styleClass="home">
+    <VBox styleClass="home-panel" spacing="24" prefWidth="440" minWidth="440">
+        <HBox fx:id="logoRow" styleClass="logo-row" spacing="10"/>
+        <Label text="YOUR&#10;LEAGUES" styleClass="home-title" wrapText="true"/>
+        <Label text="Run every game, score and standing from one place." styleClass="home-sub" wrapText="true" maxWidth="320"/>
+        <Button text="Start a new league  +" styleClass="btn-lime" onAction="#onNewLeague" defaultButton="true"
+                accessibleText="Start a new league"/>
+    </VBox>
+    <VBox styleClass="home-list" spacing="8" HBox.hgrow="ALWAYS">
+        <HBox styleClass="list-header" spacing="12">
+            <Label fx:id="countLabel" styleClass="muted" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <TextField fx:id="searchField" promptText="Search" styleClass="underline-field" prefWidth="220"
+                       accessibleText="Search leagues"/>
+        </HBox>
+        <ScrollPane fitToWidth="true" styleClass="clear-scroll" VBox.vgrow="ALWAYS">
+            <VBox fx:id="leagueList"/>
+        </ScrollPane>
+    </VBox>
+</HBox>

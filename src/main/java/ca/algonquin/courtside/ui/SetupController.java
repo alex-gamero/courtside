@@ -1,0 +1,221 @@
+package ca.algonquin.courtside.ui;
+
+import ca.algonquin.courtside.dao.DataException;
+import ca.algonquin.courtside.model.League;
+import ca.algonquin.courtside.model.Team;
+import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.control.*;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
+import java.util.List;
+import java.util.Optional;
+
+/** M2 League setup: create or edit a league and manage its teams. */
+public class SetupController {
+
+    @FXML private HBox topBar;
+    @FXML private Button scheduleTab;
+    @FXML private Button standingsTab;
+    @FXML private Label leagueTitle;
+    @FXML private Label leagueMeta;
+    @FXML private TextField nameField;
+    @FXML private ComboBox<String> sportBox;
+    @FXML private ComboBox<String> seasonBox;
+    @FXML private TextField locationField;
+    @FXML private Label errorLabel;
+    @FXML private Hyperlink deleteLink;
+    @FXML private Label teamCount;
+    @FXML private TextField newTeamField;
+    @FXML private FlowPane teamTiles;
+
+    /** null while the league is new and not saved yet. */
+    private League league;
+
+    @FXML
+    private void initialize() {
+        Label word = new Label("Courtside");
+        word.getStyleClass().add("logo-word");
+        Label slash = new Label("/");
+        slash.getStyleClass().add("band-meta");
+        HBox brand = new HBox(12, new Logo(28, "#F4F1EA", "#15201A"), word, slash, leagueCrumb);
+        brand.setAlignment(Pos.CENTER_LEFT);
+        topBar.getChildren().add(0, brand);
+        sportBox.getItems().addAll("Volleyball", "Basketball", "Soccer", "Dodgeball", "Badminton");
+        seasonBox.getItems().addAll("Fall 2026", "Winter 2027", "Summer 2027");
+        // Schedule and Standings are being built next (see docs/DEVELOPMENT.md).
+        for (Button tab : new Button[]{scheduleTab, standingsTab}) {
+            tab.setDisable(true);
+            tab.setTooltip(new Tooltip("Coming in the next build"));
+        }
+    }
+
+    private final Label leagueCrumb = new Label();
+
+    void load(League l) {
+        league = l;
+        if (l == null) {
+            leagueCrumb.setText("New league");
+            leagueTitle.setText("New league");
+            leagueMeta.setText("Fill in the details, save, then add teams.");
+            deleteLink.setDisable(true);
+            newTeamField.setDisable(true);
+            nameField.requestFocus();
+        } else {
+            nameField.setText(l.name());
+            sportBox.setValue(l.sport());
+            seasonBox.setValue(l.season());
+            locationField.setText(l.location());
+            refreshHeader();
+        }
+        refreshTeams();
+    }
+
+    @FXML
+    private void onSave() {
+        hideError();
+        League edited = new League(league == null ? 0 : league.id(), nameField.getText(),
+                text(sportBox), text(seasonBox), locationField.getText());
+        try {
+            if (league == null) {
+                league = Navigator.leagues.create(edited);
+                deleteLink.setDisable(false);
+                newTeamField.setDisable(false);
+                newTeamField.requestFocus();
+            } else {
+                Navigator.leagues.update(edited);
+                league = edited;
+            }
+            refreshHeader();
+        } catch (DataException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onAddTeam() {
+        if (league == null) {
+            showError("Save the league first, then add teams.");
+            return;
+        }
+        hideError();
+        try {
+            Navigator.teams.create(new Team(0, league.id(), newTeamField.getText()));
+            newTeamField.clear();
+            refreshTeams();
+        } catch (DataException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onDelete() {
+        if (league == null) return;
+        int teamTotal = Navigator.teams.findByLeague(league.id()).size();
+        int gameTotal = Navigator.games.findByLeague(league.id()).size();
+        if (confirm("Delete " + league.name() + "?",
+                "This also deletes its " + teamTotal + " teams and " + gameTotal + " games. This can't be undone.")) {
+            Navigator.leagues.delete(league.id());
+            Navigator.showHome();
+        }
+    }
+
+    @FXML
+    private void onBack() {
+        Navigator.showHome();
+    }
+
+    private void refreshHeader() {
+        int teams = Navigator.teams.findByLeague(league.id()).size();
+        leagueCrumb.setText(league.name());
+        leagueTitle.setText(league.name());
+        leagueMeta.setText(league.sport() + "  ·  " + league.season() + "  ·  " + teams + " teams");
+    }
+
+    private void refreshTeams() {
+        teamTiles.getChildren().clear();
+        List<Team> teams = league == null ? List.of() : Navigator.teams.findByLeague(league.id());
+        teamCount.setText(String.valueOf(teams.size()));
+        for (int i = 0; i < teams.size(); i++) {
+            teamTiles.getChildren().add(tile(i + 1, teams.get(i)));
+        }
+        if (league != null) refreshHeader();
+    }
+
+    private VBox tile(int number, Team team) {
+        Label num = new Label(String.format("%02d", number));
+        num.getStyleClass().add("tile-number");
+        Label name = new Label(team.name());
+        name.getStyleClass().add("tile-name");
+        int playerCount = Navigator.players.findByTeam(team.id()).size();
+        Label players = new Label(playerCount + (playerCount == 1 ? " player" : " players"));
+        players.getStyleClass().add("muted");
+
+        Hyperlink roster = new Hyperlink("Players");
+        roster.getStyleClass().add("tile-link-main");
+        roster.setTooltip(new Tooltip("The roster dialog (M2b) is next on the list"));
+        Hyperlink rename = new Hyperlink("Rename");
+        rename.setOnAction(e -> rename(team));
+        Hyperlink remove = new Hyperlink("Remove");
+        remove.setOnAction(e -> remove(team));
+        for (Hyperlink h : new Hyperlink[]{rename, remove}) h.getStyleClass().add("tile-link");
+        HBox links = new HBox(10, roster, rename, remove);
+
+        VBox tile = new VBox(4, num, name, players, links);
+        tile.getStyleClass().add("team-tile");
+        tile.setPrefWidth(196);
+        return tile;
+    }
+
+    private void rename(Team team) {
+        TextInputDialog dialog = new TextInputDialog(team.name());
+        dialog.setTitle("Rename team");
+        dialog.setHeaderText(null);
+        dialog.setContentText("New name:");
+        Optional<String> result = dialog.showAndWait();
+        result.ifPresent(newName -> {
+            try {
+                Navigator.teams.rename(new Team(team.id(), team.leagueId(), newName));
+                hideError();
+                refreshTeams();
+            } catch (DataException e) {
+                showError(e.getMessage());
+            }
+        });
+    }
+
+    private void remove(Team team) {
+        int games = Navigator.teams.countGames(team.id());
+        String detail = games == 0 ? "This can't be undone."
+                : team.name() + " has " + games + " scheduled games. Removing the team also removes these games.";
+        if (confirm("Remove " + team.name() + "?", detail)) {
+            Navigator.teams.delete(team.id());
+            refreshTeams();
+        }
+    }
+
+    private boolean confirm(String title, String detail) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, detail, ButtonType.YES, ButtonType.CANCEL);
+        alert.setTitle(title);
+        alert.setHeaderText(title);
+        return alert.showAndWait().filter(b -> b == ButtonType.YES).isPresent();
+    }
+
+    private void showError(String message) {
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
+    }
+
+    private void hideError() {
+        errorLabel.setVisible(false);
+        errorLabel.setManaged(false);
+    }
+
+    private static String text(ComboBox<String> box) {
+        String typed = box.getEditor().getText();
+        return typed != null && !typed.isBlank() ? typed : box.getValue();
+    }
+}

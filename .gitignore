@@ -17,3 +17,9 @@ bin/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local database
+courtside.db
+
+# Maven
+target/
