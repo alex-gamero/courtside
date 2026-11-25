@@ -65,4 +65,33 @@ class StandingsServiceTest {
                 .filter(s -> s.team() == a).findFirst().orElseThrow();
         assertEquals("WLWWL", spikers.lastFive());
     }
+    @Test
+    void threeWayCycleHasTheSameOrderForEveryInputOrder() {
+        List<Game> games = List.of(played(1, a, b, 1, 0), played(2, b, c, 1, 0), played(3, c, a, 1, 0));
+        for (List<Team> input : List.of(List.of(a, b, c), List.of(a, c, b), List.of(b, a, c),
+                List.of(b, c, a), List.of(c, a, b), List.of(c, b, a))) {
+            assertEquals(List.of(c, b, a), StandingsService.calculate(input, games).stream()
+                    .map(Standing::team).toList());
+        }
+    }
+
+    @Test
+    void threeWayTieCountsOnlyWinsAgainstTheTiedGroup() {
+        Team d = new Team(4, 1, "Fourth team");
+        List<Game> games = List.of(played(1, a, b, 1, 0), played(2, a, c, 1, 0),
+                played(3, b, c, 1, 0), played(4, b, d, 1, 0),
+                played(5, c, d, 1, 0), played(6, c, d, 1, 0));
+        List<Standing> table = StandingsService.calculate(List.of(c, d, b, a), games);
+        // A, B and C all have four points. Their wins within that group are 2, 1 and 0.
+        assertEquals(List.of(a, b, c, d), table.stream().map(Standing::team).toList());
+        assertEquals(List.of(4, 4, 4, 0), table.stream().map(Standing::points).toList());
+    }
+
+    @Test
+    void equalNamesHaveAStableIdFallback() {
+        Team first = new Team(10, 1, "Same name");
+        Team second = new Team(20, 1, "same NAME");
+        assertEquals(List.of(first, second), StandingsService.calculate(List.of(second, first), List.of())
+                .stream().map(Standing::team).toList());
+    }
 }

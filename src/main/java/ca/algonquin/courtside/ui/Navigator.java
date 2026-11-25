@@ -1,6 +1,8 @@
 package ca.algonquin.courtside.ui;
 
 import ca.algonquin.courtside.dao.GameDao;
+import ca.algonquin.courtside.dao.SportDao;
+import ca.algonquin.courtside.dao.PositionDao;
 import ca.algonquin.courtside.dao.LeagueDao;
 import ca.algonquin.courtside.dao.PlayerDao;
 import ca.algonquin.courtside.dao.TeamDao;
@@ -25,6 +27,8 @@ public final class Navigator {
     static TeamDao teams;
     static PlayerDao players;
     static GameDao games;
+    static SportDao sports;
+    static PositionDao positions;
 
     private Navigator() {
     }
@@ -35,6 +39,8 @@ public final class Navigator {
         teams = new TeamDao(conn);
         players = new PlayerDao(conn);
         games = new GameDao(conn);
+        sports = new SportDao(conn);
+        positions = new PositionDao(conn);
     }
 
     public static void showHome() {

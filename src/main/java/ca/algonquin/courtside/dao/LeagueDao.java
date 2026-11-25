@@ -1,6 +1,7 @@
 package ca.algonquin.courtside.dao;
 
 import ca.algonquin.courtside.model.League;
+import ca.algonquin.courtside.model.Sport;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -10,6 +11,10 @@ import java.util.Optional;
 /** CRUD for the league table. */
 public class LeagueDao {
 
+    private static final String SELECT = """
+            SELECT l.id, l.name, l.sport_id, s.name AS sport, l.season, l.location
+            FROM League l JOIN Sport s ON s.id = l.sport_id
+            """;
     private final Connection conn;
 
     public LeagueDao(Connection conn) {
@@ -18,18 +23,22 @@ public class LeagueDao {
 
     public League create(League league) {
         validate(league);
-        String sql = "INSERT INTO league (name, sport, season, location) VALUES (?, ?, ?, ?)";
-        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            fill(ps, league);
-            ps.executeUpdate();
-            return league.withId(generatedId(ps));
+        String sql = "INSERT INTO league (name, sport_id, season, location) VALUES (?, ?, ?, ?)";
+        try {
+            return SqlTransaction.run(conn, () -> {
+                try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                    fill(ps, league);
+                    ps.executeUpdate();
+                    return findById(generatedId(ps)).orElseThrow(() -> new SQLException("Saved league was not found."));
+                }
+            });
         } catch (SQLException e) {
             throw translate(e, league);
         }
     }
 
     public Optional<League> findById(int id) {
-        try (PreparedStatement ps = conn.prepareStatement("SELECT * FROM league WHERE id = ?")) {
+        try (PreparedStatement ps = conn.prepareStatement(SELECT + " WHERE l.id = ?")) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
@@ -42,7 +51,7 @@ public class LeagueDao {
     public List<League> findAll() {
         List<League> leagues = new ArrayList<>();
         try (Statement st = conn.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM league ORDER BY id")) {
+             ResultSet rs = st.executeQuery(SELECT + " ORDER BY l.id")) {
             while (rs.next()) {
                 leagues.add(map(rs));
             }
@@ -52,13 +61,18 @@ public class LeagueDao {
         }
     }
 
-    public void update(League league) {
+    public League update(League league) {
         validate(league);
-        String sql = "UPDATE league SET name = ?, sport = ?, season = ?, location = ? WHERE id = ?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            fill(ps, league);
-            ps.setInt(5, league.id());
-            ps.executeUpdate();
+        String sql = "UPDATE league SET name = ?, sport_id = ?, season = ?, location = ? WHERE id = ?";
+        try {
+            return SqlTransaction.run(conn, () -> {
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    fill(ps, league);
+                    ps.setInt(5, league.id());
+                    if (ps.executeUpdate() == 0) throw new DataException("That league no longer exists.");
+                }
+                return findById(league.id()).orElseThrow(() -> new SQLException("Saved league was not found."));
+            });
         } catch (SQLException e) {
             throw translate(e, league);
         }
@@ -76,15 +90,21 @@ public class LeagueDao {
 
     private void validate(League l) {
         if (isBlank(l.name())) throw new DataException("League name is required.");
-        if (isBlank(l.sport())) throw new DataException("Sport is required.");
+        if (isBlank(l.sportName())) throw new DataException("Sport is required.");
         if (isBlank(l.season())) throw new DataException("Season is required.");
     }
 
     private void fill(PreparedStatement ps, League l) throws SQLException {
         ps.setString(1, l.name().trim());
-        ps.setString(2, l.sport().trim());
+        ps.setInt(2, sportId(l.sport()));
         ps.setString(3, l.season().trim());
         ps.setString(4, l.location());
+    }
+
+    private int sportId(Sport sport) {
+        SportDao sports = new SportDao(conn);
+        return (sport.id() == 0 ? sports.findOrCreate(sport.name()) : sports.findById(sport.id())
+                .orElseThrow(() -> new DataException("That sport no longer exists."))).id();
     }
 
     private DataException translate(SQLException e, League l) {
@@ -95,7 +115,7 @@ public class LeagueDao {
     }
 
     private League map(ResultSet rs) throws SQLException {
-        return new League(rs.getInt("id"), rs.getString("name"), rs.getString("sport"),
+        return new League(rs.getInt("id"), rs.getString("name"), new Sport(rs.getInt("sport_id"), rs.getString("sport")),
                 rs.getString("season"), rs.getString("location"));
     }
 

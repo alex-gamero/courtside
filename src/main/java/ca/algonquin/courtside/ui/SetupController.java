@@ -43,7 +43,7 @@ public class SetupController {
         HBox brand = new HBox(12, new Logo(28, "#F4F1EA", "#15201A"), word, slash, leagueCrumb);
         brand.setAlignment(Pos.CENTER_LEFT);
         topBar.getChildren().add(0, brand);
-        sportBox.getItems().addAll("Volleyball", "Basketball", "Soccer", "Dodgeball", "Badminton");
+        sportBox.getItems().addAll("Volleyball", "Basketball", "Soccer", "Hockey", "Dodgeball", "Badminton");
         seasonBox.getItems().addAll("Fall 2026", "Winter 2027", "Summer 2027");
         // Schedule and Standings are being built next (see docs/DEVELOPMENT.md).
         for (Button tab : new Button[]{scheduleTab, standingsTab}) {
@@ -65,7 +65,7 @@ public class SetupController {
             nameField.requestFocus();
         } else {
             nameField.setText(l.name());
-            sportBox.setValue(l.sport());
+            sportBox.setValue(l.sportName());
             seasonBox.setValue(l.season());
             locationField.setText(l.location());
             refreshHeader();
@@ -85,8 +85,7 @@ public class SetupController {
                 newTeamField.setDisable(false);
                 newTeamField.requestFocus();
             } else {
-                Navigator.leagues.update(edited);
-                league = edited;
+                league = Navigator.leagues.update(edited);
             }
             refreshHeader();
         } catch (DataException e) {
@@ -113,12 +112,17 @@ public class SetupController {
     @FXML
     private void onDelete() {
         if (league == null) return;
-        int teamTotal = Navigator.teams.findByLeague(league.id()).size();
-        int gameTotal = Navigator.games.findByLeague(league.id()).size();
-        if (confirm("Delete " + league.name() + "?",
-                "This also deletes its " + teamTotal + " teams and " + gameTotal + " games. This can't be undone.")) {
-            Navigator.leagues.delete(league.id());
-            Navigator.showHome();
+        hideError();
+        try {
+            int teamTotal = Navigator.teams.findByLeague(league.id()).size();
+            int gameTotal = Navigator.games.findByLeague(league.id()).size();
+            if (confirm("Delete " + league.name() + "?",
+                    "This also deletes its " + teamTotal + " teams and " + gameTotal + " games. This can't be undone.")) {
+                Navigator.leagues.delete(league.id());
+                Navigator.showHome();
+            }
+        } catch (DataException e) {
+            showError(e.getMessage());
         }
     }
 
@@ -131,7 +135,7 @@ public class SetupController {
         int teams = Navigator.teams.findByLeague(league.id()).size();
         leagueCrumb.setText(league.name());
         leagueTitle.setText(league.name());
-        leagueMeta.setText(league.sport() + "  ·  " + league.season() + "  ·  " + teams + " teams");
+        leagueMeta.setText(league.sportName() + "  ·  " + league.season() + "  ·  " + teams + " teams");
     }
 
     private void refreshTeams() {
@@ -155,7 +159,8 @@ public class SetupController {
 
         Hyperlink roster = new Hyperlink("Players");
         roster.getStyleClass().add("tile-link-main");
-        roster.setTooltip(new Tooltip("The roster dialog (M2b) is next on the list"));
+        roster.setDisable(true);
+        roster.setTooltip(new Tooltip("Coming in the next build"));
         Hyperlink rename = new Hyperlink("Rename");
         rename.setOnAction(e -> rename(team));
         Hyperlink remove = new Hyperlink("Remove");
@@ -187,12 +192,17 @@ public class SetupController {
     }
 
     private void remove(Team team) {
-        int games = Navigator.teams.countGames(team.id());
-        String detail = games == 0 ? "This can't be undone."
-                : team.name() + " has " + games + " scheduled games. Removing the team also removes these games.";
-        if (confirm("Remove " + team.name() + "?", detail)) {
-            Navigator.teams.delete(team.id());
-            refreshTeams();
+        hideError();
+        try {
+            int games = Navigator.teams.countGames(team.id());
+            String detail = games == 0 ? "This can't be undone."
+                    : team.name() + " has " + games + " games. Removing the team also removes these games.";
+            if (confirm("Remove " + team.name() + "?", detail)) {
+                Navigator.teams.delete(team.id());
+                refreshTeams();
+            }
+        } catch (DataException e) {
+            showError(e.getMessage());
         }
     }
 
