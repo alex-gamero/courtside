@@ -100,4 +100,23 @@ class GameDaoTest {
         games.create(game(LocalDate.of(2026, 11, 23)));
         assertEquals(2, games.findBetween(league.id(), LocalDate.of(2026, 11, 16), LocalDate.of(2026, 11, 22)).size());
     }
+    @Test
+    void tiedFinalScoresAreRejectedWithoutRecordingAResult() {
+        Game g = games.create(game(LocalDate.of(2026, 11, 19)));
+        for (int score : new int[]{0, 3}) {
+            DataException error = assertThrows(DataException.class,
+                    () -> games.saveResult(g.id(), score, score, TODAY));
+            assertTrue(error.getMessage().contains("winner"));
+            assertFalse(games.findById(g.id()).orElseThrow().isPlayed());
+        }
+    }
+
+    @Test
+    void rejectedDrawDoesNotOverwriteAnExistingResult() {
+        Game g = games.create(game(LocalDate.of(2026, 11, 19)));
+        games.saveResult(g.id(), 3, 1, TODAY);
+        Game before = games.findById(g.id()).orElseThrow();
+        assertThrows(DataException.class, () -> games.saveResult(g.id(), 2, 2, TODAY));
+        assertEquals(before, games.findById(g.id()).orElseThrow());
+    }
 }

@@ -1,10 +1,13 @@
 package ca.algonquin.courtside.dao;
 
 import ca.algonquin.courtside.model.Team;
+import ca.algonquin.courtside.model.TeamCaptain;
 
 import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /** CRUD for the team table. Team names are unique inside a league. */
 public class TeamDao {
@@ -75,6 +78,53 @@ public class TeamDao {
             }
         } catch (SQLException e) {
             throw new DataException("Couldn't count the team's games.", e);
+        }
+    }
+
+    /** Appoints or replaces the captain; the database requires the player to be on this team. */
+    public TeamCaptain appointCaptain(int teamId, int playerId) {
+        try {
+            return SqlTransaction.run(conn, () -> {
+                try (PreparedStatement ps = conn.prepareStatement("""
+                        INSERT INTO TeamCaptain(team_id, player_id) VALUES (?, ?)
+                        ON CONFLICT(team_id) DO UPDATE SET player_id = excluded.player_id,
+                            appointed_at = CURRENT_TIMESTAMP
+                        WHERE TeamCaptain.player_id <> excluded.player_id
+                        """)) {
+                    ps.setInt(1, teamId);
+                    ps.setInt(2, playerId);
+                    ps.executeUpdate();
+                }
+                return findCaptain(teamId).orElseThrow(() -> new DataException("That captain appointment no longer exists."));
+            });
+        } catch (SQLException e) {
+            if (e.getMessage() != null && e.getMessage().contains("FOREIGN KEY")) {
+                throw new DataException("Choose an existing player who belongs to this team.", e);
+            }
+            throw new DataException("Couldn't appoint the team captain.", e);
+        }
+    }
+
+    public Optional<TeamCaptain> findCaptain(int teamId) {
+        try (PreparedStatement ps = conn.prepareStatement("SELECT * FROM TeamCaptain WHERE team_id = ?")) {
+            ps.setInt(1, teamId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return Optional.empty();
+                return Optional.of(new TeamCaptain(rs.getInt("team_id"), rs.getInt("player_id"),
+                        LocalDateTime.parse(rs.getString("appointed_at").replace(' ', 'T'))));
+            }
+        } catch (SQLException e) {
+            throw new DataException("Couldn't load the team captain.", e);
+        }
+    }
+
+    /** Removes only the appointment, keeping the player on the roster. */
+    public void removeCaptain(int teamId) {
+        try (PreparedStatement ps = conn.prepareStatement("DELETE FROM TeamCaptain WHERE team_id = ?")) {
+            ps.setInt(1, teamId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DataException("Couldn't remove the team captain.", e);
         }
     }
 

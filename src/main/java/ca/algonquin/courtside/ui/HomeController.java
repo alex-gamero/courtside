@@ -72,7 +72,7 @@ public class HomeController {
 
         Label name = new Label(league.name());
         name.getStyleClass().add("row-title");
-        Label meta = new Label(league.sport() + "  ·  " + league.season() + "  ·  " + teamCount + " teams");
+        Label meta = new Label(league.sportName() + "  ·  " + league.season() + "  ·  " + teamCount + " teams");
         meta.getStyleClass().add("muted");
         VBox text = new VBox(4, name, meta);
         HBox.setHgrow(text, Priority.ALWAYS);

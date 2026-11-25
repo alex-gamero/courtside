@@ -1,79 +1,62 @@
 package ca.algonquin.courtside.db;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.sql.*;
 
-/**
- * Opens the SQLite connection and creates the tables the first time the app runs.
- * The app uses one shared connection. Tests pass an in-memory URL so they never touch the real file.
- */
-public final class Database {
-
+/** Opens SQLite and initializes the schema from packaged SQL resources. */
+public final class Database implements AutoCloseable {
     public static final String DEFAULT_URL = "jdbc:sqlite:courtside.db";
-
-    private static final String[] SCHEMA = {
-        """
-        CREATE TABLE IF NOT EXISTS league (
-            id       INTEGER PRIMARY KEY AUTOINCREMENT,
-            name     TEXT NOT NULL,
-            sport    TEXT NOT NULL,
-            season   TEXT NOT NULL,
-            location TEXT,
-            UNIQUE (name, season)
-        )""",
-        """
-        CREATE TABLE IF NOT EXISTS team (
-            id        INTEGER PRIMARY KEY AUTOINCREMENT,
-            league_id INTEGER NOT NULL REFERENCES league(id) ON DELETE CASCADE,
-            name      TEXT NOT NULL,
-            UNIQUE (league_id, name)
-        )""",
-        """
-        CREATE TABLE IF NOT EXISTS player (
-            id             INTEGER PRIMARY KEY AUTOINCREMENT,
-            team_id        INTEGER NOT NULL REFERENCES team(id) ON DELETE CASCADE,
-            name           TEXT NOT NULL,
-            student_number TEXT NOT NULL,
-            email          TEXT
-        )""",
-        """
-        CREATE TABLE IF NOT EXISTS game (
-            id           INTEGER PRIMARY KEY AUTOINCREMENT,
-            league_id    INTEGER NOT NULL REFERENCES league(id) ON DELETE CASCADE,
-            home_team_id INTEGER NOT NULL REFERENCES team(id) ON DELETE CASCADE,
-            away_team_id INTEGER NOT NULL REFERENCES team(id) ON DELETE CASCADE,
-            date         TEXT NOT NULL,
-            time         TEXT NOT NULL,
-            location     TEXT NOT NULL,
-            home_score   INTEGER CHECK (home_score >= 0),
-            away_score   INTEGER CHECK (away_score >= 0),
-            CHECK (home_team_id <> away_team_id)
-        )"""
-    };
-
     private final Connection connection;
 
     public Database(String url) throws SQLException {
         connection = DriverManager.getConnection(url);
-        try (Statement st = connection.createStatement()) {
-            // SQLite has foreign keys off by default. We need them on for the cascades.
-            st.execute("PRAGMA foreign_keys = ON");
-            for (String sql : SCHEMA) {
-                st.execute(sql);
-            }
+        try {
+            initialize();
+        } catch (SQLException | RuntimeException e) {
+            try { connection.close(); } catch (SQLException closeError) { e.addSuppressed(closeError); }
+            throw e;
         }
     }
 
-    public Connection connection() {
-        return connection;
+    private void initialize() throws SQLException {
+        try (Statement st = connection.createStatement()) {
+            st.execute("PRAGMA foreign_keys = ON");
+            connection.setAutoCommit(false);
+            try {
+                executeScript("/db_schema.sql");
+                try (ResultSet rs = st.executeQuery("PRAGMA foreign_key_check")) {
+                    if (rs.next()) throw new SQLException("Database contains invalid references in " + rs.getString(1));
+                }
+                connection.commit();
+            } catch (SQLException | RuntimeException e) {
+                try { connection.rollback(); } catch (SQLException rollbackError) { e.addSuppressed(rollbackError); }
+                throw e;
+            }
+            connection.setAutoCommit(true);
+        }
     }
 
+    private void executeScript(String resource) throws SQLException {
+        try (InputStream input = Database.class.getResourceAsStream(resource)) {
+            if (input == null) throw new SQLException("Missing database resource: " + resource);
+            String sql = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+            try (Statement st = connection.createStatement()) {
+                // Xerial executeUpdate uses sqlite3_exec, handling full scripts and trigger bodies.
+                // Do not replace this with execute() or split the script on semicolons.
+                st.executeUpdate(sql);
+            }
+        } catch (IOException e) {
+            throw new SQLException("Couldn't read database resource: " + resource, e);
+        }
+    }
+
+    public Connection connection() { return connection; }
+
+    @Override
     public void close() {
-        try {
-            connection.close();
-        } catch (SQLException ignored) {
+        try { connection.close(); } catch (SQLException ignored) {
             // Nothing useful to do when the app is closing.
         }
     }
