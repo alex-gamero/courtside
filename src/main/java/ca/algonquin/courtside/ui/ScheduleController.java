@@ -16,6 +16,10 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.ButtonBase;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -187,13 +191,19 @@ public class ScheduleController {
             Label score = new Label("Final  " + g.homeScore() + " – " + g.awayScore());
             score.getStyleClass().add("game-final");
             card.getChildren().add(score);
+            Hyperlink edit = new Hyperlink("Edit result");
+            edit.getStyleClass().add("tile-link-main");
+            edit.setAccessibleText("Edit result of " + home + " versus " + away);
+            keepInside(edit, () -> openResult(g));
+            card.getChildren().add(edit);
             card.getStyleClass().add("played");
             spoken += ", final score " + g.homeScore() + " to " + g.awayScore();
         } else {
             Button enter = new Button("Enter result");
             enter.getStyleClass().add("btn-card");
             enter.setMaxWidth(Double.MAX_VALUE);
-            enter.setDisable(true);
+            enter.setAccessibleText("Enter result of " + home + " versus " + away);
+            keepInside(enter, () -> openResult(g));
             VBox.setMargin(enter, new Insets(6, 0, 0, 0));
             card.getChildren().add(enter);
         }
@@ -207,6 +217,34 @@ public class ScheduleController {
             if (e.getCode() == KeyCode.ENTER || e.getCode() == KeyCode.SPACE) openForm(g, g.date());
         });
         return card;
+    }
+
+    /** M4: opens Enter result for one game, then refreshes the week so the card shows the score. */
+    private void openResult(Game g) {
+        hideError();
+        try {
+            String home = teamNames.getOrDefault(g.homeTeamId(), "?");
+            String away = teamNames.getOrDefault(g.awayTeamId(), "?");
+            if (ResultController.open(week.getScene().getWindow(), league, g, home, away)) {
+                showWeekOf(g.date());
+            }
+        } catch (DataException e) {
+            showError(e.getMessage());
+        }
+    }
+
+    /** A button inside a game card runs its own action without also opening the card's edit form. */
+    private static void keepInside(ButtonBase control, Runnable action) {
+        control.setOnAction(e -> action.run());
+        control.addEventHandler(MouseEvent.MOUSE_CLICKED, MouseEvent::consume);
+        control.addEventHandler(KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() == KeyCode.ENTER) {
+                control.fire();
+                e.consume();
+            } else if (e.getCode() == KeyCode.SPACE) {
+                e.consume();
+            }
+        });
     }
 
     private String weekLabel() {
