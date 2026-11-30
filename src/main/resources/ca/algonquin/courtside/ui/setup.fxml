@@ -9,7 +9,7 @@
             <HBox HBox.hgrow="ALWAYS"/>
             <HBox styleClass="tabs" spacing="4">
                 <Button text="Setup" styleClass="tab, tab-active"/>
-                <Button fx:id="scheduleTab" text="Schedule" styleClass="tab"/>
+                <Button fx:id="scheduleTab" text="Schedule" styleClass="tab" onAction="#onSchedule"/>
                 <Button fx:id="standingsTab" text="Standings" styleClass="tab"/>
             </HBox>
         </HBox>

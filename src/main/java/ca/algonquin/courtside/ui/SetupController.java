@@ -45,11 +45,9 @@ public class SetupController {
         topBar.getChildren().add(0, brand);
         sportBox.getItems().addAll("Volleyball", "Basketball", "Soccer", "Hockey", "Dodgeball", "Badminton");
         seasonBox.getItems().addAll("Fall 2026", "Winter 2027", "Summer 2027");
-        // Schedule and Standings are being built next (see docs/DEVELOPMENT.md).
-        for (Button tab : new Button[]{scheduleTab, standingsTab}) {
-            tab.setDisable(true);
-            tab.setTooltip(new Tooltip("Coming in the next build"));
-        }
+        // Standings is being built next
+        standingsTab.setDisable(true);
+        standingsTab.setTooltip(new Tooltip("Coming in the next build"));
     }
 
     private final Label leagueCrumb = new Label();
@@ -62,6 +60,7 @@ public class SetupController {
             leagueMeta.setText("Fill in the details, save, then add teams.");
             deleteLink.setDisable(true);
             newTeamField.setDisable(true);
+            scheduleTab.setDisable(true);
             nameField.requestFocus();
         } else {
             nameField.setText(l.name());
@@ -83,6 +82,7 @@ public class SetupController {
                 league = Navigator.leagues.create(edited);
                 deleteLink.setDisable(false);
                 newTeamField.setDisable(false);
+                scheduleTab.setDisable(false);
                 newTeamField.requestFocus();
             } else {
                 league = Navigator.leagues.update(edited);
@@ -124,6 +124,11 @@ public class SetupController {
         } catch (DataException e) {
             showError(e.getMessage());
         }
+    }
+
+    @FXML
+    private void onSchedule() {
+        if (league != null) Navigator.showSchedule(league);
     }
 
     @FXML

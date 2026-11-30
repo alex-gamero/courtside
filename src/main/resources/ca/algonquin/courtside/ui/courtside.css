@@ -17,12 +17,12 @@
 /* ---------- M1 Home ---------- */
 .home-panel { -fx-background-color: -court-green; -fx-padding: 40 44 40 44; }
 .logo-word { -fx-font-family: "Archivo"; -fx-font-weight: bold; -fx-font-size: 20px; -fx-text-fill: -cream; }
-.home-title { -fx-font-family: "Big Shoulders Display"; -fx-font-weight: 900; -fx-font-size: 112px; -fx-text-fill: -cream; -fx-line-spacing: -26px; }
+.home-title { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 112px; -fx-text-fill: -cream; -fx-line-spacing: -26px; }
 .home-sub { -fx-text-fill: #BFD3C7; -fx-font-size: 15px; }
 .home-list { -fx-padding: 44 52 44 52; }
 .list-header { -fx-alignment: center-left; -fx-padding: 0 0 16 0; }
 .league-row { -fx-padding: 20 0 20 0; -fx-border-color: -line transparent transparent transparent; -fx-border-width: 1 0 0 0; }
-.row-number { -fx-font-family: "Big Shoulders Display"; -fx-font-weight: 900; -fx-font-size: 60px; }
+.row-number { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 60px; }
 .row-number.active { -fx-text-fill: -court-green; }
 .row-number.finished { -fx-text-fill: -line; }
 .row-title { -fx-font-weight: bold; -fx-font-size: 24px; -fx-text-fill: -ink; }
@@ -36,7 +36,7 @@
 .top-bar { -fx-alignment: center-left; }
 .title-row { -fx-alignment: bottom-left; }
 .title-meta { -fx-padding: 0 0 14 0; }
-.band-title { -fx-font-family: "Big Shoulders Display"; -fx-font-weight: 900; -fx-font-size: 112px; -fx-text-fill: -cream; }
+.band-title { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 112px; -fx-text-fill: -cream; }
 .band-subtitle { -fx-font-weight: bold; -fx-font-size: 20px; -fx-text-fill: -cream; }
 .band-meta { -fx-text-fill: #B9C4BD; }
 .band-ink .label { -fx-text-fill: -cream; }
@@ -51,7 +51,7 @@
 .field-label { -fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: -muted; }
 .teams-header, .add-team { -fx-alignment: center-left; }
 .team-tile { -fx-background-color: white; -fx-background-radius: 14; -fx-padding: 14 16 14 16; }
-.tile-number { -fx-font-family: "Big Shoulders Display"; -fx-font-weight: 900; -fx-font-size: 30px; -fx-text-fill: -court-green; }
+.tile-number { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 30px; -fx-text-fill: -court-green; }
 .tile-name { -fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: -ink; }
 .tile-link, .tile-link-main { -fx-padding: 0; -fx-font-size: 12px; -fx-border-color: transparent; }
 .tile-link { -fx-text-fill: -muted; }
@@ -85,3 +85,37 @@
     -fx-border-width: 2;
     -fx-border-radius: 999;
 }
+
+/* ---------- M3 Schedule ---------- */
+.band-lime .label { -fx-text-fill: -court-green; }
+.band-lime .tabs { -fx-background-color: rgba(15,77,50,0.10); }
+.band-lime .tab { -fx-text-fill: -court-green; }
+.band-lime .tab-active { -fx-background-color: -court-green; -fx-text-fill: -cream; }
+.band-lime .btn-circle { -fx-border-color: -court-green; -fx-text-fill: -court-green; }
+.week-title { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 40px; }
+.week-range { -fx-font-size: 14px; }
+.btn-green { -fx-background-color: -court-green; -fx-text-fill: -lime; -fx-background-radius: 999; -fx-padding: 12 22 12 22; -fx-font-size: 15px; -fx-font-weight: 600; -fx-cursor: hand; }
+.day-header { -fx-alignment: bottom-left; -fx-padding: 0 0 10 0; -fx-border-color: transparent transparent -line transparent; -fx-border-width: 0 0 1 0; }
+.day-today { -fx-border-color: transparent transparent -court-green transparent; -fx-border-width: 0 0 3 0; }
+.day-name { -fx-font-family: "Consolas"; -fx-font-size: 12px; -fx-text-fill: -muted; }
+.day-number { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 30px; -fx-text-fill: -ink; }
+.day-today .day-number { -fx-text-fill: -court-green; }
+.no-games { -fx-font-size: 12px; -fx-text-fill: #B8B2A3; }
+.game-card { -fx-background-color: white; -fx-background-radius: 12; -fx-border-color: -court-green; -fx-border-width: 1.5; -fx-border-radius: 12; -fx-padding: 12 14 12 14; -fx-cursor: hand; }
+.game-card.played { -fx-background-color: #ECE7DC; -fx-border-color: transparent; }
+.game-card:focused { -fx-border-color: -court-green; -fx-border-width: 3; }
+.game-time { -fx-font-family: "Consolas"; -fx-font-size: 12px; -fx-text-fill: -court-green; }
+.game-home { -fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: -ink; }
+.game-final { -fx-font-weight: bold; -fx-text-fill: -ink; -fx-padding: 2 0 0 0; }
+.btn-card { -fx-background-color: -court-green; -fx-text-fill: -lime; -fx-background-radius: 999; -fx-padding: 6 10 6 10; -fx-font-size: 12px; -fx-font-weight: 600; }
+
+/* ---------- M3b Game form ---------- */
+.dialog { -fx-background-color: -cream; -fx-padding: 32 40 32 40; }
+.dialog-kicker { -fx-font-family: "Consolas"; -fx-font-size: 12px; -fx-text-fill: -muted; }
+.dialog-title { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 56px; -fx-text-fill: -court-green; }
+.team-row { -fx-alignment: bottom-left; }
+.vs { -fx-text-fill: -muted; -fx-font-size: 13px; -fx-padding: 0 0 10 0; }
+.dialog-buttons { -fx-alignment: center-right; }
+.btn-outline { -fx-background-color: transparent; -fx-border-color: -ink; -fx-border-width: 1.5; -fx-border-radius: 999; -fx-background-radius: 999; -fx-text-fill: -ink; -fx-padding: 11 22 11 22; -fx-font-size: 15px; -fx-font-weight: 600; -fx-cursor: hand; }
+.date-picker.underline-field > .text-field { -fx-border-width: 0; -fx-padding: 0; }
+.date-picker.underline-field > .arrow-button { -fx-background-color: transparent; }

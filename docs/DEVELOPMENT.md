@@ -96,7 +96,7 @@ Standings are never stored. `StandingsService` works them out from the played ga
 | M1 Home | Done |
 | M2 League setup | Done (create, edit, delete league, add, rename, remove teams) |
 | M2b Team roster | Next |
-| M3 Schedule + M3b Game form | Next |
+| M3 Schedule + M3b Game form | Done |
 | M4 Enter result | Next |
 | M5 Standings | Next |
 

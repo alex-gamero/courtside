@@ -52,6 +52,11 @@ public final class Navigator {
         show("setup.fxml", (SetupController c) -> c.load(league));
     }
 
+    /** Opens the Schedule calendar for a saved league, on the current week. */
+    public static void showSchedule(League league) {
+        show("schedule.fxml", (ScheduleController c) -> c.load(league));
+    }
+
     private static <T> void show(String fxml, Consumer<T> setup) {
         try {
             FXMLLoader loader = new FXMLLoader(Navigator.class.getResource(fxml));
