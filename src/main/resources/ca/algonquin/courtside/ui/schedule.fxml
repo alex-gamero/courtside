@@ -10,7 +10,7 @@
             <HBox styleClass="tabs" spacing="4">
                 <Button text="Setup" styleClass="tab" onAction="#onSetup"/>
                 <Button text="Schedule" styleClass="tab, tab-active"/>
-                <Button text="Standings" styleClass="tab" disable="true"/>
+                <Button text="Standings" styleClass="tab" onAction="#onStandings"/>
             </HBox>
         </HBox>
         <HBox spacing="24" styleClass="title-row">

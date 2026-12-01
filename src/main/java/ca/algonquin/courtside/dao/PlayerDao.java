@@ -21,7 +21,7 @@ public class PlayerDao {
 
     public Player create(Player player) {
         validate(player);
-        String other = teamInLeagueFor(player);
+        String other = teamInLeagueFor(player.teamId(), player.studentNumber(), false);
         if (other != null) {
             throw new DataException("This student is already on " + other + ". A player can only be on one team per league.");
         }
@@ -62,6 +62,33 @@ public class PlayerDao {
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new DataException("Couldn't remove the player.", e);
+        }
+    }
+
+    /** Checks other teams while the current team's roster is still a draft. */
+    public String findOtherTeamForStudent(int teamId, String studentNumber) {
+        return teamInLeagueFor(teamId, studentNumber, true);
+    }
+
+    /** Applies the draft as one transaction, preserving IDs and relationships of unchanged players. */
+    public void saveRoster(int teamId, Collection<Integer> removedIds, Collection<Player> addedPlayers) {
+        try {
+            SqlTransaction.run(conn, () -> {
+                try (PreparedStatement ps = conn.prepareStatement("DELETE FROM player WHERE id = ? AND team_id = ?")) {
+                    for (int id : removedIds) {
+                        ps.setInt(1, id);
+                        ps.setInt(2, teamId);
+                        ps.executeUpdate();
+                    }
+                }
+                for (Player player : addedPlayers) {
+                    if (player.teamId() != teamId) throw new DataException("Choose a player for this team.");
+                    create(player);
+                }
+                return null;
+            });
+        } catch (SQLException e) {
+            throw new DataException("Couldn't save the roster.", e);
         }
     }
 
@@ -154,17 +181,17 @@ public class PlayerDao {
         }
     }
 
-    /** Returns the name of another team in the same league this student is already on, or null. */
-    private String teamInLeagueFor(Player p) {
+    private String teamInLeagueFor(int teamId, String studentNumber, boolean otherTeamsOnly) {
         String sql = """
             SELECT t2.name FROM player pl
             JOIN team t2 ON t2.id = pl.team_id
             JOIN team t1 ON t1.league_id = t2.league_id
-            WHERE t1.id = ? AND pl.student_number = ?
+            WHERE t1.id = ? AND pl.student_number = ? AND (? = 0 OR t2.id <> t1.id)
             LIMIT 1""";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, p.teamId());
-            ps.setString(2, p.studentNumber().trim());
+            ps.setInt(1, teamId);
+            ps.setString(2, studentNumber.trim());
+            ps.setBoolean(3, otherTeamsOnly);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getString(1) : null;
             }

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="ca.algonquin.courtside.ui.StandingsController" styleClass="page">
+    <VBox styleClass="band, band-green, standings-band" spacing="12">
+        <HBox fx:id="topBar" spacing="14" styleClass="top-bar">
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox styleClass="tabs" spacing="4">
+                <Button text="Setup" styleClass="tab" onAction="#onSetup"/>
+                <Button text="Schedule" styleClass="tab" onAction="#onSchedule"/>
+                <Button text="Standings" styleClass="tab, tab-active"/>
+            </HBox>
+        </HBox>
+        <HBox styleClass="title-row" spacing="16">
+            <VBox HBox.hgrow="ALWAYS" styleClass="title-meta" spacing="4">
+                <Label text="STANDINGS" styleClass="band-title, standings-title"/>
+                <Label text="Updates every time a result is saved." styleClass="band-meta" wrapText="true"/>
+            </VBox>
+            <HBox fx:id="podium" alignment="BOTTOM_RIGHT" spacing="10"/>
+        </HBox>
+    </VBox>
+    <VBox styleClass="page-body" VBox.vgrow="ALWAYS" spacing="14">
+        <TableView fx:id="table" styleClass="standings-table" VBox.vgrow="ALWAYS"
+                   accessibleText="League standings. GP is games played, W is wins, L is losses, and PTS is points.">
+            <columns>
+                <TableColumn fx:id="rankColumn" text="POS" styleClass="standing-rank" minWidth="52" maxWidth="60" sortable="false"/>
+                <TableColumn fx:id="teamColumn" text="TEAM" styleClass="standing-team" minWidth="110" prefWidth="430" sortable="false"/>
+                <TableColumn fx:id="playedColumn" text="GP" styleClass="standing-number" minWidth="44" maxWidth="64" sortable="false"/>
+                <TableColumn fx:id="winColumn" text="W" styleClass="standing-number" minWidth="44" maxWidth="64" sortable="false"/>
+                <TableColumn fx:id="lossColumn" text="L" styleClass="standing-number" minWidth="44" maxWidth="64" sortable="false"/>
+                <TableColumn fx:id="pointsColumn" text="PTS" styleClass="standing-number, standing-points" minWidth="48" maxWidth="72" sortable="false"/>
+                <TableColumn fx:id="formColumn" text="LAST 5" styleClass="standing-form" minWidth="122" maxWidth="162" sortable="false"/>
+            </columns>
+        </TableView>
+        <Label fx:id="rules" styleClass="dialog-kicker" wrapText="true"/>
+    </VBox>
+</VBox>
