@@ -45,9 +45,6 @@ public class SetupController {
         topBar.getChildren().add(0, brand);
         sportBox.getItems().addAll("Volleyball", "Basketball", "Soccer", "Hockey", "Dodgeball", "Badminton");
         seasonBox.getItems().addAll("Fall 2026", "Winter 2027", "Summer 2027");
-        // Standings is being built next
-        standingsTab.setDisable(true);
-        standingsTab.setTooltip(new Tooltip("Coming in the next build"));
     }
 
     private final Label leagueCrumb = new Label();
@@ -61,6 +58,7 @@ public class SetupController {
             deleteLink.setDisable(true);
             newTeamField.setDisable(true);
             scheduleTab.setDisable(true);
+            standingsTab.setDisable(true);
             nameField.requestFocus();
         } else {
             nameField.setText(l.name());
@@ -83,6 +81,7 @@ public class SetupController {
                 deleteLink.setDisable(false);
                 newTeamField.setDisable(false);
                 scheduleTab.setDisable(false);
+                standingsTab.setDisable(false);
                 newTeamField.requestFocus();
             } else {
                 league = Navigator.leagues.update(edited);
@@ -132,6 +131,11 @@ public class SetupController {
     }
 
     @FXML
+    private void onStandings() {
+        if (league != null) Navigator.showStandings(league);
+    }
+
+    @FXML
     private void onBack() {
         Navigator.showHome();
     }
@@ -158,14 +162,13 @@ public class SetupController {
         num.getStyleClass().add("tile-number");
         Label name = new Label(team.name());
         name.getStyleClass().add("tile-name");
-        int playerCount = Navigator.players.findByTeam(team.id()).size();
-        Label players = new Label(playerCount + (playerCount == 1 ? " player" : " players"));
+        Label players = new Label(playerCount(team));
         players.getStyleClass().add("muted");
 
         Hyperlink roster = new Hyperlink("Players");
         roster.getStyleClass().add("tile-link-main");
-        roster.setDisable(true);
-        roster.setTooltip(new Tooltip("Coming in the next build"));
+        roster.setAccessibleText("Players on " + team.name());
+        roster.setOnAction(e -> openRoster(team, players));
         Hyperlink rename = new Hyperlink("Rename");
         rename.setOnAction(e -> rename(team));
         Hyperlink remove = new Hyperlink("Remove");
@@ -177,6 +180,22 @@ public class SetupController {
         tile.getStyleClass().add("team-tile");
         tile.setPrefWidth(196);
         return tile;
+    }
+
+    private String playerCount(Team team) {
+        int count = Navigator.players.findByTeam(team.id()).size();
+        return count + (count == 1 ? " player" : " players");
+    }
+
+    private void openRoster(Team team, Label countLabel) {
+        hideError();
+        try {
+            if (RosterController.open(teamTiles.getScene().getWindow(), league, team)) {
+                countLabel.setText(playerCount(team));
+            }
+        } catch (DataException e) {
+            showError(e.getMessage());
+        }
     }
 
     private void rename(Team team) {

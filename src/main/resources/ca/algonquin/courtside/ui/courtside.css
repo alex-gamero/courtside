@@ -133,3 +133,54 @@
 .summary-dot { -fx-text-fill: -court-green; }
 .result-summary.warning .summary-dot { -fx-text-fill: -brick; }
 .summary-text { -fx-text-fill: -ink; }
+
+/* ---------- M2b Team roster ---------- */
+.roster-rows { -fx-padding: 6 6 12 0; }
+.roster-divider { -fx-background-color: -line; -fx-pref-height: 1px; }
+.roster-name { -fx-font-weight: bold; -fx-text-fill: -ink; }
+.roster-student { -fx-font-family: "Consolas"; -fx-text-fill: -ink; }
+.roster-dialog .btn-ink { -fx-background-color: -court-green; }
+
+/* ---------- M5 Standings ---------- */
+.standings-band { -fx-padding: 22 48 0 48; }
+.standings-title { -fx-font-size: 92px; }
+.band-green .tab:focused, .band-ink .tab:focused { -fx-border-color: -cream; }
+.podium-team { -fx-font-weight: bold; -fx-text-fill: -cream; -fx-text-alignment: center; }
+.podium-step, .podium-first {
+    -fx-alignment: center;
+    -fx-font-family: "Big Shoulders Display Thin Black";
+    -fx-font-size: 46px;
+    -fx-background-radius: 12 12 0 0;
+}
+.podium-step { -fx-background-color: #2C624A; -fx-text-fill: -cream; }
+.podium-first { -fx-background-color: -lime; -fx-text-fill: -court-green; }
+.standings-table, .standings-table .column-header-background, .standings-table .column-header {
+    -fx-background-color: -cream;
+}
+.standings-table:focused { -fx-background-color: -court-green, -cream; -fx-background-insets: 0, 2; }
+.standings-table .column-header .label {
+    -fx-text-fill: -muted;
+    -fx-font-family: "Consolas";
+    -fx-font-weight: normal;
+}
+.standings-table .column-header.standing-team .label,
+.standings-table .column-header.standing-form .label { -fx-alignment: center-left; -fx-padding: 0 0 0 10; }
+.standings-table .table-row-cell { -fx-background-color: -cream; -fx-cell-size: 43px; }
+.standings-table .table-row-cell:filled:even { -fx-background-color: #EBE6DC; -fx-background-radius: 10; }
+.standings-table .table-row-cell:filled:selected { -fx-background-color: #DCEABD; -fx-background-radius: 10; }
+.standings-table:focused .table-row-cell:filled:focused { -fx-border-color: -court-green; -fx-border-radius: 10; }
+.standings-table .table-cell { -fx-alignment: center-left; -fx-border-color: transparent; -fx-text-fill: -ink; -fx-padding: 0 10 0 10; }
+.standings-table .table-cell.standing-number, .standings-table .table-cell.standing-rank { -fx-alignment: center; }
+.standings-table .table-cell.standing-rank { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 23px; -fx-text-fill: -court-green; }
+.standings-table .table-cell.standing-team, .standings-table .table-cell.standing-points { -fx-font-weight: bold; }
+.standings-table .table-cell.standing-points { -fx-text-fill: -court-green; }
+.standings-marker {
+    -fx-min-width: 18px;
+    -fx-min-height: 18px;
+    -fx-alignment: center;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 999;
+}
+.standings-marker.win { -fx-background-color: -court-green; -fx-text-fill: -lime; }
+.standings-marker.loss { -fx-background-color: #E2DCCF; -fx-text-fill: -ink; }

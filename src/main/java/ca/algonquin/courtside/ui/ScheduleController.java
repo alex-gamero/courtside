@@ -88,6 +88,11 @@ public class ScheduleController {
     }
 
     @FXML
+    private void onStandings() {
+        Navigator.showStandings(league);
+    }
+
+    @FXML
     private void onPrevWeek() {
         previousGameWeek().ifPresent(this::showWeekOf);
     }

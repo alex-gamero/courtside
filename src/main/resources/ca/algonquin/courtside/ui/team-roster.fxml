@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="ca.algonquin.courtside.ui.RosterController"
+      styleClass="dialog, roster-dialog" spacing="16" prefWidth="700" prefHeight="650">
+    <Label fx:id="leagueLabel" styleClass="dialog-kicker" wrapText="true"/>
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Label fx:id="teamLabel" styleClass="dialog-title" wrapText="true"/>
+        <Label fx:id="countLabel" styleClass="pill, pill-lime" minWidth="-Infinity"/>
+    </HBox>
+    <ScrollPane fitToWidth="true" styleClass="clear-scroll" VBox.vgrow="ALWAYS" minHeight="90">
+        <GridPane fx:id="rosterRows" styleClass="roster-rows" hgap="10" vgap="12"/>
+    </ScrollPane>
+    <HBox spacing="14" alignment="BOTTOM_LEFT">
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label fx:id="nameLabel" text="Name" styleClass="field-label"/>
+            <TextField fx:id="nameField" accessibleText="Player name" promptText="Full name"
+                       styleClass="underline-field" onAction="#onAdd"/>
+        </VBox>
+        <VBox spacing="4" prefWidth="120">
+            <Label fx:id="studentLabel" text="Student #" styleClass="field-label"/>
+            <TextField fx:id="studentField" accessibleText="Student number" promptText="9 digits"
+                       styleClass="underline-field" onAction="#onAdd"/>
+        </VBox>
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label fx:id="emailLabel" text="Email (optional)" styleClass="field-label"/>
+            <TextField fx:id="emailField" accessibleText="Email, optional" promptText="name@example.com"
+                       styleClass="underline-field" onAction="#onAdd"/>
+        </VBox>
+        <Button text="Add" accessibleText="Add player to draft roster" styleClass="btn-ink" onAction="#onAdd"/>
+    </HBox>
+    <Label fx:id="errorLabel" styleClass="error" wrapText="true" maxWidth="Infinity" visible="false" managed="false"/>
+    <HBox spacing="12" styleClass="dialog-buttons">
+        <Button text="Close" accessibleText="Close without saving roster" styleClass="btn-outline"
+                cancelButton="true" onAction="#onClose"/>
+        <Button text="Save roster" styleClass="btn-lime" defaultButton="true" onAction="#onSave"/>
+    </HBox>
+</VBox>
