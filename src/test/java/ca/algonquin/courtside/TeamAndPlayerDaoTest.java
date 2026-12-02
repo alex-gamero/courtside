@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -80,5 +81,26 @@ class TeamAndPlayerDaoTest {
     void studentNumberMustBeNineDigits() {
         Team a = teams.create(new Team(0, league.id(), "Spikers"));
         assertThrows(DataException.class, () -> players.create(new Player(0, a.id(), "Maya Chen", "1234", null)));
+    }
+
+    @Test
+    void rosterSaveRollsBackRemovalsAndAdditionsWhenAnAdditionFails() {
+        Team spikers = teams.create(new Team(0, league.id(), "Spikers"));
+        Team ninjas = teams.create(new Team(0, league.id(), "Net Ninjas"));
+        Player original = players.create(new Player(0, spikers.id(), "Maya Chen", "041298311", null));
+        players.create(new Player(0, ninjas.id(), "Jordan Pike", "041177520", null));
+        Player newPlayer = new Player(0, spikers.id(), "Priya Nair", "041312047", null);
+        Player duplicate = new Player(0, spikers.id(), "Jordan Pike", "041177520", null);
+
+        assertNull(players.findOtherTeamForStudent(spikers.id(), original.studentNumber()));
+        assertEquals(ninjas.name(), players.findOtherTeamForStudent(spikers.id(), duplicate.studentNumber()));
+        assertThrows(DataException.class,
+                () -> players.saveRoster(spikers.id(), List.of(original.id()), List.of(newPlayer, duplicate)));
+        assertEquals(List.of(original), players.findByTeam(spikers.id()));
+
+        players.saveRoster(spikers.id(), List.of(original.id()), List.of(newPlayer));
+        List<Player> roster = players.findByTeam(spikers.id());
+        assertEquals(1, roster.size());
+        assertEquals(newPlayer.studentNumber(), roster.getFirst().studentNumber());
     }
 }
