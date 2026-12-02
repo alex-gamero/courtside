@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- M3 Schedule: lime colour band on top, the week as a 7-day calendar below. -->
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="ca.algonquin.courtside.ui.ScheduleController" styleClass="page">
+    <VBox styleClass="band, band-lime" spacing="24">
+        <HBox fx:id="topBar" spacing="14" styleClass="top-bar">
+            <HBox HBox.hgrow="ALWAYS"/>
+            <HBox styleClass="tabs" spacing="4">
+                <Button text="Setup" styleClass="tab" onAction="#onSetup"/>
+                <Button text="Schedule" styleClass="tab, tab-active"/>
+                <Button text="Standings" styleClass="tab" onAction="#onStandings"/>
+            </HBox>
+        </HBox>
+        <HBox spacing="24" styleClass="title-row">
+            <Label text="SCHEDULE" styleClass="band-title"/>
+            <VBox spacing="2" styleClass="title-meta" alignment="BOTTOM_LEFT">
+                <Label fx:id="weekTitle" styleClass="week-title"/>
+                <Label fx:id="weekRange" styleClass="week-range"/>
+            </VBox>
+            <HBox HBox.hgrow="ALWAYS"/>
+            <HBox spacing="10" styleClass="title-meta" alignment="BOTTOM_RIGHT" fillHeight="false">
+                <Button fx:id="prevButton" text="←" styleClass="btn-circle" onAction="#onPrevWeek"
+                        accessibleText="Previous week with games"/>
+                <Button fx:id="nextButton" text="→" styleClass="btn-circle" onAction="#onNextWeek"
+                        accessibleText="Next week with games"/>
+                <StackPane fx:id="newGameHolder">
+                    <Button fx:id="newGameButton" text="Schedule a game  +" styleClass="btn-green"
+                            onAction="#onScheduleGame" accessibleText="Schedule a game"/>
+                </StackPane>
+            </HBox>
+        </HBox>
+    </VBox>
+
+    <VBox styleClass="page-body" spacing="12" VBox.vgrow="ALWAYS">
+        <Label fx:id="hintLabel" text="Add at least 2 teams on Setup before scheduling games."
+               styleClass="muted" visible="false" managed="false"/>
+        <Label fx:id="errorLabel" styleClass="error" wrapText="true" visible="false" managed="false"/>
+        <ScrollPane fitToWidth="true" styleClass="clear-scroll" VBox.vgrow="ALWAYS">
+            <HBox fx:id="week" spacing="12"/>
+        </ScrollPane>
+    </VBox>
+</VBox>

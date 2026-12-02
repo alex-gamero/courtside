@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- M4 Enter result (UC-5): a score box per team with − and + buttons, the winner shown before saving. -->
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="ca.algonquin.courtside.ui.ResultController"
+      styleClass="dialog, result-dialog" spacing="22" prefWidth="640">
+    <Label fx:id="kickerLabel" styleClass="dialog-kicker"/>
+    <Label fx:id="titleLabel" styleClass="dialog-title"/>
+
+    <HBox spacing="24" styleClass="score-row">
+        <VBox spacing="12" styleClass="score-side">
+            <HBox spacing="8" styleClass="score-team">
+                <Label fx:id="homeName" styleClass="result-team"/>
+                <Label fx:id="homeWin" text="Win" styleClass="pill, pill-lime" visible="false"/>
+            </HBox>
+            <HBox spacing="12" styleClass="score-team">
+                <Button fx:id="homeMinus" text="−" styleClass="btn-circle" onAction="#onHomeMinus"/>
+                <TextField fx:id="homeScore" styleClass="score-box"/>
+                <Button fx:id="homePlus" text="+" styleClass="btn-circle" onAction="#onHomePlus"/>
+            </HBox>
+        </VBox>
+        <Label text="–" styleClass="score-dash"/>
+        <VBox spacing="12" styleClass="score-side">
+            <HBox spacing="8" styleClass="score-team">
+                <Label fx:id="awayName" styleClass="result-team"/>
+                <Label fx:id="awayWin" text="Win" styleClass="pill, pill-lime" visible="false"/>
+            </HBox>
+            <HBox spacing="12" styleClass="score-team">
+                <Button fx:id="awayMinus" text="−" styleClass="btn-circle" onAction="#onAwayMinus"/>
+                <TextField fx:id="awayScore" styleClass="score-box"/>
+                <Button fx:id="awayPlus" text="+" styleClass="btn-circle" onAction="#onAwayPlus"/>
+            </HBox>
+        </VBox>
+    </HBox>
+
+    <HBox fx:id="summaryBox" spacing="10" styleClass="result-summary">
+        <Label text="●" styleClass="summary-dot"/>
+        <Label fx:id="summaryLabel" wrapText="true" styleClass="summary-text"/>
+    </HBox>
+
+    <Label fx:id="errorLabel" styleClass="error" wrapText="true" maxWidth="Infinity" visible="false" managed="false"/>
+
+    <HBox spacing="12" styleClass="dialog-buttons">
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Cancel" styleClass="btn-outline" cancelButton="true" onAction="#onClose"/>
+        <Button text="Save result" styleClass="btn-lime" defaultButton="true" onAction="#onSave"/>
+    </HBox>
+</VBox>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- M3b Game form: schedule a game (UC-3) or edit / cancel one (UC-4). Opened as a dialog from M3. -->
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="ca.algonquin.courtside.ui.GameFormController"
+      styleClass="dialog" spacing="20" prefWidth="560">
+    <VBox spacing="2">
+        <Label fx:id="leagueLabel" styleClass="dialog-kicker"/>
+        <Label fx:id="titleLabel" styleClass="dialog-title"/>
+    </VBox>
+
+    <HBox spacing="16" styleClass="team-row">
+        <VBox styleClass="field" spacing="6" HBox.hgrow="ALWAYS">
+            <Label text="Home team" styleClass="field-label"/>
+            <ComboBox fx:id="homeBox" maxWidth="Infinity" styleClass="underline-field" accessibleText="Home team"/>
+        </VBox>
+        <Label text="vs" styleClass="vs"/>
+        <VBox styleClass="field" spacing="6" HBox.hgrow="ALWAYS">
+            <Label text="Away team" styleClass="field-label"/>
+            <ComboBox fx:id="awayBox" maxWidth="Infinity" styleClass="underline-field" accessibleText="Away team"/>
+        </VBox>
+    </HBox>
+
+    <HBox spacing="24">
+        <VBox styleClass="field" spacing="6" HBox.hgrow="ALWAYS">
+            <Label text="Date" styleClass="field-label"/>
+            <DatePicker fx:id="datePicker" editable="false" maxWidth="Infinity" styleClass="underline-field"
+                        accessibleText="Date"/>
+        </VBox>
+        <VBox styleClass="field" spacing="6" prefWidth="150" minWidth="150">
+            <Label text="Time" styleClass="field-label"/>
+            <ComboBox fx:id="timeBox" maxWidth="Infinity" styleClass="underline-field" accessibleText="Time"/>
+        </VBox>
+    </HBox>
+
+    <VBox styleClass="field" spacing="6">
+        <Label text="Location" styleClass="field-label"/>
+        <TextField fx:id="locationField" styleClass="underline-field" accessibleText="Location" onAction="#onSave"/>
+    </VBox>
+
+    <Label fx:id="errorLabel" styleClass="error" wrapText="true" maxWidth="Infinity" visible="false" managed="false"/>
+
+    <HBox spacing="12" styleClass="dialog-buttons">
+        <Hyperlink fx:id="cancelGameLink" text="Cancel game" styleClass="danger-link" onAction="#onCancelGame"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Cancel" styleClass="btn-outline" cancelButton="true" onAction="#onClose"/>
+        <Button text="Save game" styleClass="btn-lime" defaultButton="true" onAction="#onSave"/>
+    </HBox>
+</VBox>

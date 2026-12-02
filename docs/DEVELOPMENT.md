@@ -92,15 +92,13 @@ Standings are never stored. `StandingsService` works them out from the played ga
 | --- | --- |
 | Database + all six DAOs | Done |
 | Standings calculation | Done |
-| Unit tests | 44 passing (models, schema, DAOs, relationships, and standings) |
+| Unit tests | 45 passing (models, schema, DAOs, relationships, and standings) |
 | M1 Home | Done |
 | M2 League setup | Done (create, edit, delete league, add, rename, remove teams) |
-| M2b Team roster | Next |
-| M3 Schedule + M3b Game form | Next |
-| M4 Enter result | Next |
-| M5 Standings | Next |
-
-The DAOs for the screens that are still missing are already written and tested, so those screens only need the FXML and the controller.
+| M2b Team roster | Done (add or remove players, then save the roster) |
+| M3 Schedule + M3b Game form | Done |
+| M4 Enter result | Done |
+| M5 Standings | Done (podium and full table from saved results) |
 
 ## Changes since Milestone 1
 
