@@ -5,8 +5,9 @@ target/
 build/
 bin/
 
-# IntelliJ
-.idea/
+# IntelliJ (the shared Run configuration is kept)
+.idea/*
+!.idea/runConfigurations/
 *.iml
 
 # Logs and packages

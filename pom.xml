@@ -6,7 +6,7 @@
 
     <groupId>ca.algonquin</groupId>
     <artifactId>courtside</artifactId>
-    <version>0.2.0</version>
+    <version>1.0.0</version>
     <name>Courtside</name>
 
     <properties>
@@ -56,12 +56,46 @@
                     <useModulePath>false</useModulePath>
                 </configuration>
             </plugin>
+            <!--
+                Run:     mvn javafx:run          (or the "Courtside" run configuration)
+                Deploy:  mvn clean javafx:jlink jpackage:jpackage
+                         (or the "Courtside package" run configuration)
+                jlink builds a small Java runtime with only the modules the app needs.
+                jpackage wraps that runtime into target/dist/Courtside with Courtside.exe.
+            -->
             <plugin>
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>ca.algonquin.courtside.App</mainClass>
+                    <mainClass>ca.algonquin.courtside/ca.algonquin.courtside.App</mainClass>
+                    <launcher>courtside</launcher>
+                    <jlinkImageName>courtside</jlinkImageName>
+                    <stripDebug>true</stripDebug>
+                    <noHeaderFiles>true</noHeaderFiles>
+                    <noManPages>true</noManPages>
+                    <options>
+                        <option>--enable-native-access=org.xerial.sqlitejdbc</option>
+                    </options>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.panteleyev</groupId>
+                <artifactId>jpackage-maven-plugin</artifactId>
+                <version>1.6.6</version>
+                <configuration>
+                    <name>Courtside</name>
+                    <appVersion>${project.version}</appVersion>
+                    <vendor>Group 1, CST8412</vendor>
+                    <description>Organize intramural leagues: teams, schedule, results and standings.</description>
+                    <type>APP_IMAGE</type>
+                    <runtimeImage>${project.build.directory}/courtside</runtimeImage>
+                    <module>ca.algonquin.courtside/ca.algonquin.courtside.App</module>
+                    <destination>${project.build.directory}/dist</destination>
+                    <icon>${project.basedir}/src/main/deploy/courtside.ico</icon>
+                    <javaOptions>
+                        <option>--enable-native-access=org.xerial.sqlitejdbc</option>
+                    </javaOptions>
                 </configuration>
             </plugin>
         </plugins>

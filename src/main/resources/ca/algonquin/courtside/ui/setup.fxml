@@ -1,46 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import ca.algonquin.courtside.ui.CourtDrawing?>
 
 <!-- M2 League setup: ink colour band on top, league details on the left, team tiles on the right. -->
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="ca.algonquin.courtside.ui.SetupController" styleClass="page">
-    <VBox styleClass="band, band-ink" spacing="24">
-        <HBox fx:id="topBar" spacing="14" styleClass="top-bar">
-            <HBox HBox.hgrow="ALWAYS"/>
-            <HBox styleClass="tabs" spacing="4">
-                <Button text="Setup" styleClass="tab, tab-active"/>
-                <Button fx:id="scheduleTab" text="Schedule" styleClass="tab" onAction="#onSchedule"/>
-                <Button fx:id="standingsTab" text="Standings" styleClass="tab" onAction="#onStandings"/>
+    <StackPane fx:id="band" styleClass="band-ink" alignment="TOP_LEFT">
+        <CourtDrawing/>
+        <VBox styleClass="band" spacing="24">
+            <HBox fx:id="topBar" spacing="14" styleClass="top-bar">
+                <HBox HBox.hgrow="ALWAYS"/>
+                <HBox styleClass="tabs" spacing="4">
+                    <Button text="Setup" styleClass="tab, tab-active" accessibleText="Setup, current page"/>
+                    <Button fx:id="scheduleTab" text="Schedule" styleClass="tab" onAction="#onSchedule"/>
+                    <Button fx:id="standingsTab" text="Standings" styleClass="tab" onAction="#onStandings"/>
+                </HBox>
             </HBox>
-        </HBox>
-        <HBox spacing="24" styleClass="title-row">
-            <Label text="SETUP" styleClass="band-title"/>
-            <VBox spacing="4" styleClass="title-meta">
-                <Label fx:id="leagueTitle" styleClass="band-subtitle"/>
-                <Label fx:id="leagueMeta" styleClass="band-meta"/>
-            </VBox>
-            <HBox HBox.hgrow="ALWAYS"/>
-            <Button text="Save changes" styleClass="btn-lime" onAction="#onSave" defaultButton="true"/>
-        </HBox>
-    </VBox>
+            <HBox spacing="24" styleClass="title-row" fillHeight="false">
+                <Label text="SETUP" styleClass="band-title" minWidth="-Infinity"/>
+                <VBox spacing="4" styleClass="title-meta">
+                    <Label fx:id="leagueTitle" styleClass="band-subtitle"/>
+                    <Label fx:id="leagueMeta" styleClass="band-meta"/>
+                </VBox>
+                <HBox HBox.hgrow="ALWAYS"/>
+                <Button text="Save changes" styleClass="btn-lime" onAction="#onSave" defaultButton="true">
+                    <HBox.margin><Insets bottom="26"/></HBox.margin>
+                </Button>
+            </HBox>
+        </VBox>
+    </StackPane>
 
     <HBox spacing="28" styleClass="page-body" VBox.vgrow="ALWAYS">
-        <VBox styleClass="card" spacing="18" prefWidth="330" minWidth="330">
+        <VBox styleClass="card" spacing="20" prefWidth="330" minWidth="330">
             <Label text="League details" styleClass="card-title"/>
             <VBox styleClass="field" spacing="6">
-                <Label text="League name" styleClass="field-label"/>
+                <Label fx:id="nameLabel" text="League name" styleClass="field-label"/>
                 <TextField fx:id="nameField" styleClass="underline-field" accessibleText="League name"/>
             </VBox>
             <VBox styleClass="field" spacing="6">
-                <Label text="Sport" styleClass="field-label"/>
-                <ComboBox fx:id="sportBox" accessibleText="Sport" editable="true" maxWidth="Infinity" styleClass="underline-field"/>
+                <Label fx:id="sportLabel" text="Sport" styleClass="field-label"/>
+                <ComboBox fx:id="sportBox" accessibleText="Sport" editable="true" maxWidth="Infinity" styleClass="underline-combo"/>
             </VBox>
             <VBox styleClass="field" spacing="6">
-                <Label text="Season" styleClass="field-label"/>
-                <ComboBox fx:id="seasonBox" accessibleText="Season" editable="true" maxWidth="Infinity" styleClass="underline-field"/>
+                <Label fx:id="seasonLabel" text="Season" styleClass="field-label"/>
+                <ComboBox fx:id="seasonBox" accessibleText="Season" editable="true" maxWidth="Infinity" styleClass="underline-combo"/>
             </VBox>
             <VBox styleClass="field" spacing="6">
-                <Label text="Usual location" styleClass="field-label"/>
+                <Label fx:id="locationLabel" text="Usual location" styleClass="field-label"/>
                 <TextField fx:id="locationField" styleClass="underline-field" accessibleText="Usual location"/>
             </VBox>
             <Label fx:id="errorLabel" styleClass="error" wrapText="true" visible="false" managed="false"/>
@@ -49,13 +56,13 @@
             <Hyperlink text="← All leagues" styleClass="back-link" onAction="#onBack"/>
         </VBox>
 
-        <VBox spacing="16" HBox.hgrow="ALWAYS">
+        <VBox spacing="18" HBox.hgrow="ALWAYS">
             <HBox spacing="12" styleClass="teams-header">
                 <Label text="Teams" styleClass="card-title"/>
-                <Label fx:id="teamCount" styleClass="pill, pill-lime"/>
+                <Label fx:id="teamCount" styleClass="pill, pill-lime, count-pill"/>
                 <HBox HBox.hgrow="ALWAYS"/>
-                <HBox styleClass="add-team" spacing="8">
-                    <TextField fx:id="newTeamField" promptText="Type a team name..." prefWidth="200"
+                <HBox fx:id="addTeamBox" styleClass="add-team" spacing="8">
+                    <TextField fx:id="newTeamField" promptText="Type a team name..." prefWidth="220"
                                accessibleText="New team name" onAction="#onAddTeam"/>
                     <Button text="Add team" styleClass="btn-ink" onAction="#onAddTeam"/>
                 </HBox>

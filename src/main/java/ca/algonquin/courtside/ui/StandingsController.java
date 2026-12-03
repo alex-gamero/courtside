@@ -1,6 +1,5 @@
 package ca.algonquin.courtside.ui;
 
-import ca.algonquin.courtside.dao.DataException;
 import ca.algonquin.courtside.model.League;
 import ca.algonquin.courtside.model.Standing;
 import ca.algonquin.courtside.service.StandingsService;
@@ -8,6 +7,7 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -84,22 +84,29 @@ public class StandingsController {
         brand.setAlignment(Pos.CENTER_LEFT);
         topBar.getChildren().addFirst(brand);
 
+        // Working out the table reads every game in the league, so it runs on the background thread.
+        ProgressIndicator spinner = new ProgressIndicator();
+        spinner.setMaxSize(40, 40);
+        spinner.setAccessibleText("Loading standings");
+        table.setPlaceholder(spinner);
+        StandingsService service = new StandingsService(Navigator.teams, Navigator.games);
+        Background.load(() -> service.forLeague(league.id()), this::show, error -> {
+            Label message = new Label(error.getMessage());
+            message.setWrapText(true);
+            message.getStyleClass().add("error");
+            table.setPlaceholder(message);
+        });
+    }
+
+    private void show(List<Standing> rows) {
         table.setPlaceholder(new Label("No results yet. Enter a game result to see standings."));
-        try {
-            List<Standing> rows = new StandingsService(Navigator.teams, Navigator.games).forLeague(league.id());
-            if (rows.stream().noneMatch(row -> row.played() > 0)) return;
-            for (int i = 0; i < rows.size(); i++) {
-                table.getItems().add(new RankedTeam(i + 1, rows.get(i)));
-            }
-            if (rows.size() >= 2) podium.getChildren().add(podiumPlace(2, rows.get(1), 74));
-            podium.getChildren().add(podiumPlace(1, rows.get(0), 112));
-            if (rows.size() >= 3) podium.getChildren().add(podiumPlace(3, rows.get(2), 54));
-        } catch (DataException e) {
-            Label error = new Label(e.getMessage());
-            error.setWrapText(true);
-            error.getStyleClass().add("error");
-            table.setPlaceholder(error);
+        if (rows.stream().noneMatch(row -> row.played() > 0)) return;
+        for (int i = 0; i < rows.size(); i++) {
+            table.getItems().add(new RankedTeam(i + 1, rows.get(i)));
         }
+        if (rows.size() >= 2) podium.getChildren().add(podiumPlace(2, rows.get(1), 74));
+        podium.getChildren().add(podiumPlace(1, rows.get(0), 112));
+        if (rows.size() >= 3) podium.getChildren().add(podiumPlace(3, rows.get(2), 54));
     }
 
     private VBox podiumPlace(int rank, Standing standing, double height) {

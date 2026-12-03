@@ -3,11 +3,27 @@ package ca.algonquin.courtside.db;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.*;
 
 /** Opens SQLite and initializes the schema from packaged SQL resources. */
 public final class Database implements AutoCloseable {
-    public static final String DEFAULT_URL = "jdbc:sqlite:courtside.db";
+    /**
+     * Where the installed app keeps its data: a .courtside folder in the user's home.
+     * The app can't write next to itself once it's installed, so the database lives here instead.
+     */
+    public static final Path DATA_FOLDER = Path.of(System.getProperty("user.home"), ".courtside");
+
+    /** Connection URL for the real database file, creating its folder the first time. */
+    public static String defaultUrl() throws SQLException {
+        try {
+            Files.createDirectories(DATA_FOLDER);
+        } catch (IOException e) {
+            throw new SQLException("Couldn't create the data folder " + DATA_FOLDER, e);
+        }
+        return "jdbc:sqlite:" + DATA_FOLDER.resolve("courtside.db");
+    }
     private final Connection connection;
 
     public Database(String url) throws SQLException {

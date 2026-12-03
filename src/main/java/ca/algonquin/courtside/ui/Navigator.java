@@ -43,6 +43,11 @@ public final class Navigator {
         positions = new PositionDao(conn);
     }
 
+    /** Stops the background database thread. Called once when the app closes. */
+    public static void shutdown() {
+        Background.shutdown();
+    }
+
     public static void showHome() {
         show("home.fxml", (HomeController c) -> c.load());
     }

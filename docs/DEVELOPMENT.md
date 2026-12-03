@@ -2,12 +2,36 @@
 
 ## Run it
 
-Open the project in IntelliJ as a Maven project, then:
+Open the project in IntelliJ as a Maven project. The run configurations live in `.run/`, so IntelliJ picks them up on its own. Pick one from the dropdown next to the green Run button:
 
-- **App:** `mvn javafx:run` (or the Maven panel: Plugins > javafx > javafx:run)
-- **Tests:** `mvn test`
+| Configuration | What it does | Maven goals |
+| --- | --- | --- |
+| **Courtside** | Starts the app | `javafx:run` |
+| **Courtside tests** | Runs every JUnit test | `test` |
+| **Courtside package** | Builds the desktop app in `target/dist/Courtside` | `clean javafx:jlink jpackage:jpackage` |
 
-The app creates `courtside.db` (SQLite) in the project folder the first time it runs. It's in `.gitignore`, so everyone has their own local data.
+The app keeps its database in `.courtside/courtside.db` inside your user folder (for example `C:\Users\you\.courtside`). It gets created the first time the app runs. An installed app can't write next to its own files, so the data lives with the user instead.
+
+## Deploy
+
+**Courtside package** builds a Windows desktop app with its own Java runtime, so the person using it doesn't need Java installed.
+
+1. `javafx:jlink` builds a small runtime with only the modules Courtside uses (`target/courtside`).
+2. `jpackage:jpackage` wraps that runtime into `target/dist/Courtside`, with `Courtside.exe` and the app icon (`src/main/deploy/courtside.ico`).
+
+To hand it to someone, zip the `target/dist/Courtside` folder. They unzip it and double-click `Courtside.exe`.
+
+## Threading
+
+Database reads that can take a while run off the JavaFX Application Thread, so the window never freezes:
+
+- `ui/Background.java` wraps the work in a `javafx.concurrent.Task` and runs it on one daemon worker thread (`courtside-db`). One thread means two reads never share the SQLite connection at the same time.
+- The result comes back through `setOnSucceeded`, which JavaFX runs on the UI thread, so the screen can update safely.
+- **Home** (`HomeController.load`) builds every league row with `LeagueSummary.forAll` in the background and shows a `ProgressIndicator` bound to `task.runningProperty()`.
+- **Standings** (`StandingsController.load`) works out the table with `StandingsService` in the background and shows a spinner as the table placeholder.
+- `BackgroundTest` checks that the work runs on `courtside-db` and the result comes back on the UI thread.
+
+Saves stay on the UI thread on purpose: they're one quick statement, and the screen needs the result before it moves on.
 
 ## How the code is organized
 
@@ -17,12 +41,16 @@ src/main/java/ca/algonquin/courtside
 ├── db/Database.java      SQLite connection + creates the tables
 ├── model/                immutable records for schema tables + Standing
 ├── dao/                  DAOs map application models to database tables
-├── service/              StandingsService (works out the table from the games)
-└── ui/                   one controller per screen + Navigator to switch screens
+├── service/              StandingsService (works out the table), LeagueSummary (Home rows)
+└── ui/                   one controller per screen, Navigator, Background (threading),
+                          Logo and CourtDrawing (shapes from the Figma)
 src/main/resources/ca/algonquin/courtside/ui
-├── home.fxml, setup.fxml  screens
+├── home.fxml, setup.fxml, schedule.fxml, standings.fxml   screens
+├── team-roster.fxml, game-form.fxml, enter-result.fxml    dialogs
 ├── courtside.css          brand colours and type from the Figma
-└── fonts/                 Big Shoulders Display + Archivo
+├── fonts/                 Big Shoulders Display + Archivo
+└── icons/                 window icon
+src/main/deploy/courtside.ico   icon for Courtside.exe
 ```
 
 Every screen follows the same pattern: an FXML file, a controller in `ui/`, and the controller only talks to the DAOs through `Navigator` (never writes SQL itself). Errors from the DAOs come back as a `DataException` with a message that's ready to show the user.
@@ -86,19 +114,21 @@ The database enforces league/team name uniqueness, valid same-league matchups, n
 
 Standings are never stored. `StandingsService` works them out from the played games: win = 2 pts, loss = 0, ties on points use total wins against all teams with the same points, then case-insensitive team name and team ID. This is a single comparison across the full tied group, with no recursive subgroup ranking. Final tied scores are rejected by `GameDao.saveResult`.
 
-## Status (Milestone 2)
+## Status (Milestone 3)
 
 | Part | Status |
 | --- | --- |
 | Database + all six DAOs | Done |
 | Standings calculation | Done |
-| Unit tests | 45 passing (models, schema, DAOs, relationships, and standings) |
+| Unit tests | 50 passing (models, schema, DAOs, relationships, standings, Home rows, threading) |
 | M1 Home | Done |
 | M2 League setup | Done (create, edit, delete league, add, rename, remove teams) |
 | M2b Team roster | Done (add or remove players, then save the roster) |
 | M3 Schedule + M3b Game form | Done |
 | M4 Enter result | Done |
 | M5 Standings | Done (podium and full table from saved results) |
+| Threading | Done (Home and Standings load in the background) |
+| Desktop package | Done (`Courtside package` builds `Courtside.exe`) |
 
 ## Changes since Milestone 1
 

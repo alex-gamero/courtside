@@ -15,13 +15,23 @@
 .muted { -fx-text-fill: -muted; }
 
 /* ---------- M1 Home ---------- */
-.home-panel { -fx-background-color: -court-green; -fx-padding: 40 44 40 44; }
+.home-panel { -fx-background-color: -court-green; }
+.home-panel-content { -fx-padding: 40 44 40 44; }
 .logo-word { -fx-font-family: "Archivo"; -fx-font-weight: bold; -fx-font-size: 20px; -fx-text-fill: -cream; }
-.home-title { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 112px; -fx-text-fill: -cream; -fx-line-spacing: -26px; }
+.home-title { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 112px; -fx-text-fill: -cream; -fx-padding: 0; }
+.home-nav { -fx-alignment: center-left; }
+.home-nav-active { -fx-text-fill: -cream; -fx-font-weight: 600; -fx-font-size: 14px; }
+.home-nav-link { -fx-text-fill: #8FB09E; -fx-font-size: 14px; -fx-padding: 0; -fx-border-color: transparent; }
+.home-nav-link:hover { -fx-text-fill: -cream; -fx-underline: false; }
+.home-nav-link:disabled { -fx-opacity: 0.45; }
+.empty-state { -fx-padding: 36 0 0 0; -fx-border-color: -line transparent transparent transparent; -fx-border-width: 1 0 0 0; }
+.empty-title { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 44px; -fx-text-fill: #C9C2B2; }
 .home-sub { -fx-text-fill: #BFD3C7; -fx-font-size: 15px; }
 .home-list { -fx-padding: 44 52 44 52; }
 .list-header { -fx-alignment: center-left; -fx-padding: 0 0 16 0; }
-.league-row { -fx-padding: 20 0 20 0; -fx-border-color: -line transparent transparent transparent; -fx-border-width: 1 0 0 0; }
+.league-list { -fx-border-color: transparent transparent -line transparent; -fx-border-width: 0 0 1 0; }
+.league-row { -fx-padding: 22 0 22 0; -fx-border-color: -line transparent transparent transparent; -fx-border-width: 1 0 0 0; -fx-cursor: hand; }
+.league-row:hover { -fx-background-color: rgba(15,77,50,0.04); }
 .row-number { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 60px; }
 .row-number.active { -fx-text-fill: -court-green; }
 .row-number.finished { -fx-text-fill: -line; }
@@ -35,7 +45,7 @@
 .band-green { -fx-background-color: -court-green; }
 .top-bar { -fx-alignment: center-left; }
 .title-row { -fx-alignment: bottom-left; }
-.title-meta { -fx-padding: 0 0 14 0; }
+.title-meta { -fx-alignment: bottom-left; -fx-padding: 0 0 26 0; }
 .band-title { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 112px; -fx-text-fill: -cream; }
 .band-subtitle { -fx-font-weight: bold; -fx-font-size: 20px; -fx-text-fill: -cream; }
 .band-meta { -fx-text-fill: #B9C4BD; }
@@ -50,8 +60,9 @@
 .card-title { -fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: -ink; }
 .field-label { -fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: -muted; }
 .teams-header, .add-team { -fx-alignment: center-left; }
-.team-tile { -fx-background-color: white; -fx-background-radius: 14; -fx-padding: 14 16 14 16; }
-.tile-number { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 30px; -fx-text-fill: -court-green; }
+.team-tile { -fx-background-color: white; -fx-background-radius: 16; -fx-padding: 14 16 16 16; }
+.count-pill { -fx-padding: 2 9 2 9; -fx-font-size: 11px; }
+.tile-number { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 36px; -fx-text-fill: -court-green; }
 .tile-name { -fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: -ink; }
 .tile-link, .tile-link-main { -fx-padding: 0; -fx-font-size: 12px; -fx-border-color: transparent; }
 .tile-link { -fx-text-fill: -muted; }
@@ -68,7 +79,15 @@
     -fx-padding: 4 0 8 0;
     -fx-font-size: 15px;
 }
-.add-team .text-field { -fx-background-color: white; -fx-background-radius: 999; -fx-border-color: -line; -fx-border-radius: 999; -fx-padding: 8 16 8 16; }
+/* Add team: one white pill with the field and the button inside (M2 Figma). */
+.add-team { -fx-background-color: white; -fx-background-radius: 999; -fx-border-color: -line; -fx-border-radius: 999; -fx-padding: 5 5 5 18; -fx-alignment: center-left; }
+.add-team:focus-within { -fx-border-color: -court-green; -fx-border-width: 2; -fx-padding: 4 4 4 17; }
+.add-team .text-field, .add-team .text-field:focused { -fx-background-color: transparent; -fx-border-color: transparent; -fx-border-width: 0; -fx-padding: 0; -fx-effect: null; }
+/* Underlined combo box: one line, no grey arrow box, matching the text fields. */
+.underline-combo { -fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent transparent -ink transparent; -fx-border-width: 0 0 1.5 0; -fx-padding: 0; }
+.underline-combo > .text-field { -fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 4 0 8 0; -fx-font-size: 15px; }
+.underline-combo > .arrow-button { -fx-background-color: transparent; -fx-padding: 0 2 4 8; }
+.underline-combo > .arrow-button > .arrow { -fx-background-color: -ink; }
 .btn-lime, .btn-ink, .btn-circle { -fx-background-radius: 999; -fx-font-weight: 600; -fx-cursor: hand; }
 .btn-lime { -fx-background-color: -lime; -fx-text-fill: -court-green; -fx-padding: 12 22 12 22; -fx-font-size: 15px; }
 .btn-ink { -fx-background-color: -ink; -fx-text-fill: -cream; -fx-padding: 8 16 8 16; }
@@ -85,6 +104,14 @@
     -fx-border-width: 2;
     -fx-border-radius: 999;
 }
+/* Underlined fields show focus as a thicker green underline instead of a pill outline. */
+.underline-field:focused, .underline-combo:focused {
+    -fx-effect: null;
+    -fx-border-color: transparent transparent -court-green transparent;
+    -fx-border-width: 0 0 2.5 0;
+    -fx-border-radius: 0;
+}
+.underline-combo > .text-field:focused { -fx-effect: null; -fx-border-width: 0; }
 
 /* ---------- M3 Schedule ---------- */
 .band-lime .label { -fx-text-fill: -court-green; }

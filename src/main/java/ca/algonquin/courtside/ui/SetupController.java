@@ -4,11 +4,14 @@ import ca.algonquin.courtside.dao.DataException;
 import ca.algonquin.courtside.model.League;
 import ca.algonquin.courtside.model.Team;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +33,12 @@ public class SetupController {
     @FXML private Label teamCount;
     @FXML private TextField newTeamField;
     @FXML private FlowPane teamTiles;
+    @FXML private StackPane band;
+    @FXML private HBox addTeamBox;
+    @FXML private Label nameLabel;
+    @FXML private Label sportLabel;
+    @FXML private Label seasonLabel;
+    @FXML private Label locationLabel;
 
     /** null while the league is new and not saved yet. */
     private League league;
@@ -45,6 +54,18 @@ public class SetupController {
         topBar.getChildren().add(0, brand);
         sportBox.getItems().addAll("Volleyball", "Basketball", "Soccer", "Hockey", "Dodgeball", "Badminton");
         seasonBox.getItems().addAll("Fall 2026", "Winter 2027", "Summer 2027");
+
+        // Screen readers read the label when a field gets focus.
+        nameLabel.setLabelFor(nameField);
+        sportLabel.setLabelFor(sportBox);
+        seasonLabel.setLabelFor(seasonBox);
+        locationLabel.setLabelFor(locationField);
+
+        // The court drawing sits partly below the band; cut it off at the band's edge.
+        Rectangle clip = new Rectangle();
+        clip.widthProperty().bind(band.widthProperty());
+        clip.heightProperty().bind(band.heightProperty());
+        band.setClip(clip);
     }
 
     private final Label leagueCrumb = new Label();
@@ -56,7 +77,7 @@ public class SetupController {
             leagueTitle.setText("New league");
             leagueMeta.setText("Fill in the details, save, then add teams.");
             deleteLink.setDisable(true);
-            newTeamField.setDisable(true);
+            addTeamBox.setDisable(true);
             scheduleTab.setDisable(true);
             standingsTab.setDisable(true);
             nameField.requestFocus();
@@ -79,7 +100,7 @@ public class SetupController {
             if (league == null) {
                 league = Navigator.leagues.create(edited);
                 deleteLink.setDisable(false);
-                newTeamField.setDisable(false);
+                addTeamBox.setDisable(false);
                 scheduleTab.setDisable(false);
                 standingsTab.setDisable(false);
                 newTeamField.requestFocus();
@@ -154,6 +175,13 @@ public class SetupController {
         for (int i = 0; i < teams.size(); i++) {
             teamTiles.getChildren().add(tile(i + 1, teams.get(i)));
         }
+        if (teams.isEmpty()) {
+            Label empty = new Label(league == null
+                    ? "Save the league first, then add its teams here."
+                    : "No teams yet. Type a name above and press Add team.");
+            empty.getStyleClass().add("muted");
+            teamTiles.getChildren().add(empty);
+        }
         if (league != null) refreshHeader();
     }
 
@@ -174,11 +202,14 @@ public class SetupController {
         Hyperlink remove = new Hyperlink("Remove");
         remove.setOnAction(e -> remove(team));
         for (Hyperlink h : new Hyperlink[]{rename, remove}) h.getStyleClass().add("tile-link");
-        HBox links = new HBox(10, roster, rename, remove);
+        HBox links = new HBox(14, roster, rename, remove);
+        VBox.setMargin(links, new Insets(10, 0, 0, 0));
 
-        VBox tile = new VBox(4, num, name, players, links);
+        VBox tile = new VBox(2, num, name, players, links);
         tile.getStyleClass().add("team-tile");
-        tile.setPrefWidth(196);
+        // Four tiles per row that stretch with the window, like the Figma grid.
+        tile.prefWidthProperty().bind(teamTiles.widthProperty().subtract(3 * teamTiles.getHgap() + 1).divide(4));
+        tile.setMinWidth(170);
         return tile;
     }
 
