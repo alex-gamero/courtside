@@ -4,7 +4,7 @@
     -cream: #F4F1EA;
     -lime: #C8F169;
     -ink: #15201A;
-    -muted: #6E7368;
+    -muted: #656A60;
     -line: #D9D3C4;
     -brick: #A8432F;
     -fx-font-family: "Archivo";
@@ -21,7 +21,7 @@
 .home-title { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 112px; -fx-text-fill: -cream; -fx-padding: 0; }
 .home-nav { -fx-alignment: center-left; }
 .home-nav-active { -fx-text-fill: -cream; -fx-font-weight: 600; -fx-font-size: 14px; }
-.home-nav-link { -fx-text-fill: #8FB09E; -fx-font-size: 14px; -fx-padding: 0; -fx-border-color: transparent; }
+.home-nav-link { -fx-text-fill: #A3C0AE; -fx-font-size: 14px; -fx-padding: 0; -fx-border-color: transparent; }
 .home-nav-link:hover { -fx-text-fill: -cream; -fx-underline: false; }
 .home-nav-link:disabled { -fx-opacity: 0.45; }
 .empty-state { -fx-padding: 36 0 0 0; -fx-border-color: -line transparent transparent transparent; -fx-border-width: 1 0 0 0; }
