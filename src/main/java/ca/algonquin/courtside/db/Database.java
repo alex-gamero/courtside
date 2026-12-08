@@ -41,6 +41,7 @@ public final class Database implements AutoCloseable {
             st.execute("PRAGMA foreign_keys = ON");
             connection.setAutoCommit(false);
             try {
+                upgradeTeamCaptain(st);
                 executeScript("/db_schema.sql");
                 int version;
                 try (ResultSet rs = st.executeQuery("PRAGMA user_version")) {
@@ -58,6 +59,27 @@ public final class Database implements AutoCloseable {
             }
             connection.setAutoCommit(true);
         }
+    }
+
+    /**
+     * Databases made before captain roles were added have a TeamCaptain table with no
+     * role column, and the schema script can't index it. Move the old table aside so the
+     * script makes the new one, then copy the captains back. Runs once, then does nothing.
+     */
+    private void upgradeTeamCaptain(Statement st) throws SQLException {
+        boolean exists = false, hasRole = false;
+        try (ResultSet rs = st.executeQuery("PRAGMA table_info(TeamCaptain)")) {
+            while (rs.next()) {
+                exists = true;
+                if ("role".equalsIgnoreCase(rs.getString("name"))) hasRole = true;
+            }
+        }
+        if (!exists || hasRole) return;
+        st.execute("ALTER TABLE TeamCaptain RENAME TO TeamCaptain_old");
+        executeScript("/db_schema.sql");
+        st.execute("INSERT INTO TeamCaptain (team_id, player_id, role, appointed_at) "
+                + "SELECT team_id, player_id, 'CAPTAIN', appointed_at FROM TeamCaptain_old");
+        st.execute("DROP TABLE TeamCaptain_old");
     }
 
     private void executeScript(String resource) throws SQLException {

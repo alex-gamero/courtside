@@ -11,7 +11,12 @@ final class FxTestSupport {
 
     static synchronized void run(Callable<Void> work) throws Exception {
         if (!started) {
-            Platform.startup(() -> Platform.setImplicitExit(false));
+            try {
+                Platform.startup(() -> Platform.setImplicitExit(false));
+            } catch (IllegalStateException alreadyRunning) {
+                // Another test class (for example BackgroundTest) already started JavaFX.
+                Platform.setImplicitExit(false);
+            }
             started = true;
         }
         FutureTask<Void> check = new FutureTask<>(work);
