@@ -3,15 +3,18 @@
 <?import javafx.scene.layout.*?>
 
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="ca.algonquin.courtside.ui.RosterController"
-      styleClass="dialog, roster-dialog" spacing="16" prefWidth="700" prefHeight="650">
+      styleClass="dialog, roster-dialog" spacing="16" prefWidth="780" prefHeight="820">
     <Label fx:id="leagueLabel" styleClass="dialog-kicker" wrapText="true"/>
     <HBox spacing="12" alignment="CENTER_LEFT">
         <Label fx:id="teamLabel" styleClass="dialog-title" wrapText="true"/>
         <Label fx:id="countLabel" styleClass="pill, pill-lime" minWidth="-Infinity"/>
     </HBox>
-    <ScrollPane fitToWidth="true" styleClass="clear-scroll" VBox.vgrow="ALWAYS" minHeight="90">
-        <GridPane fx:id="rosterRows" styleClass="roster-rows" hgap="10" vgap="12"/>
-    </ScrollPane>
+    <VBox styleClass="card, roster-list-card" VBox.vgrow="ALWAYS">
+        <ScrollPane fitToWidth="true" styleClass="clear-scroll" VBox.vgrow="ALWAYS" minHeight="90">
+            <GridPane fx:id="rosterRows" styleClass="roster-rows" hgap="10" vgap="12"/>
+        </ScrollPane>
+    </VBox>
+    <Label fx:id="formTitle" text="Add player" styleClass="field-label" wrapText="true"/>
     <HBox spacing="14" alignment="BOTTOM_LEFT">
         <VBox spacing="4" HBox.hgrow="ALWAYS">
             <Label fx:id="nameLabel" text="Name" styleClass="field-label"/>
@@ -28,11 +31,44 @@
             <TextField fx:id="emailField" accessibleText="Email, optional" promptText="name@example.com"
                        styleClass="underline-field" onAction="#onAdd"/>
         </VBox>
-        <Button text="Add" accessibleText="Add player to draft roster" styleClass="btn-ink" onAction="#onAdd"/>
+        <VBox spacing="4" prefWidth="80">
+            <Label text="Jersey #" styleClass="field-label"/>
+            <TextField fx:id="jerseyField" accessibleText="Jersey number" promptText="e.g. 12"
+                       styleClass="underline-field" onAction="#onAdd"/>
+        </VBox>
+    </HBox>
+    <!-- Positions and team role are one group, so they sit closer together than the dialog's other rows. -->
+    <VBox spacing="10">
+        <fx:define>
+            <ToggleGroup fx:id="roleGroup"/>
+        </fx:define>
+        <VBox spacing="6">
+            <Label text="Positions (optional) — select all that apply" styleClass="field-label" wrapText="true"/>
+            <!-- Sized to its checkboxes (see RosterController.initialize); scrolls past maxHeight. -->
+            <ScrollPane fx:id="positionScroll" fitToWidth="true" styleClass="clear-scroll"
+                        minHeight="-Infinity" maxHeight="100">
+                <FlowPane fx:id="positionChoices" hgap="18" vgap="10" accessibleText="Player positions"/>
+            </ScrollPane>
+        </VBox>
+        <VBox spacing="6">
+            <Label text="Team role" styleClass="field-label"/>
+            <FlowPane hgap="18" vgap="8" accessibleText="Team role">
+                <RadioButton fx:id="rolePlayer" text="Player" toggleGroup="$roleGroup" selected="true"
+                             accessibleText="Team role: player, no captaincy"/>
+                <RadioButton fx:id="roleCaptain" text="Captain (C)" toggleGroup="$roleGroup"/>
+                <RadioButton fx:id="roleAlternate" text="Alternate captain (A)" toggleGroup="$roleGroup"
+                             accessibleText="Team role: alternate captain"/>
+            </FlowPane>
+        </VBox>
+    </VBox>
+    <HBox alignment="CENTER_RIGHT" spacing="12">
+        <Button fx:id="cancelEditButton" text="Cancel edit" styleClass="btn-outline" onAction="#onCancelEdit"
+                visible="false" managed="false"/>
+        <Button fx:id="applyPlayerButton" text="Add player" accessibleText="Add player to draft roster" styleClass="btn-ink" onAction="#onAdd"/>
     </HBox>
     <Label fx:id="errorLabel" styleClass="error" wrapText="true" maxWidth="Infinity" visible="false" managed="false"/>
     <HBox spacing="12" styleClass="dialog-buttons">
-        <Button text="Close" accessibleText="Close without saving roster" styleClass="btn-outline"
+        <Button text="Cancel" accessibleText="Cancel without saving roster changes" styleClass="btn-outline"
                 cancelButton="true" onAction="#onClose"/>
         <Button text="Save roster" styleClass="btn-lime" defaultButton="true" onAction="#onSave"/>
     </HBox>

@@ -1,6 +1,7 @@
 package ca.algonquin.courtside.dao;
 
 import ca.algonquin.courtside.model.Sport;
+import ca.algonquin.courtside.model.Position;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -12,6 +13,23 @@ public class SportDao {
     private final Connection conn;
 
     public SportDao(Connection conn) { this.conn = conn; }
+
+    /** Saves a new sport and its positions together, rolling back all writes on failure. */
+    public Sport createWithPositions(String name, List<String> positionNames) {
+        if (positionNames == null) throw new DataException("Provide a list of positions.");
+        try {
+            return SqlTransaction.run(conn, () -> {
+                Sport sport = create(new Sport(0, name));
+                PositionDao positions = new PositionDao(conn);
+                for (String positionName : positionNames) {
+                    positions.create(new Position(0, sport.id(), positionName, null));
+                }
+                return sport;
+            });
+        } catch (SQLException e) {
+            throw translate(e, "Couldn't save the sport and its positions.");
+        }
+    }
 
     public Sport create(Sport sport) {
         String name = validName(sport.name());

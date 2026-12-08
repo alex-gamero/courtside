@@ -11,7 +11,12 @@ final class TestDb {
 
     static Database fresh() {
         try {
-            return new Database("jdbc:sqlite::memory:");
+            Database db = new Database("jdbc:sqlite::memory:");
+            // DAO tests create their own sports and positions with known IDs.
+            try (var statement = db.connection().createStatement()) {
+                statement.executeUpdate("DELETE FROM Sport");
+            }
+            return db;
         } catch (SQLException e) {
             throw new IllegalStateException(e);
         }

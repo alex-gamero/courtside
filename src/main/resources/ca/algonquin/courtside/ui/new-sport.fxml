@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="ca.algonquin.courtside.ui.SportController"
+      styleClass="dialog, roster-dialog" spacing="16" prefWidth="610" prefHeight="650">
+    <Label text="LEAGUE SETUP" styleClass="dialog-kicker"/>
+    <Label text="NEW SPORT" styleClass="dialog-title"/>
+    <VBox spacing="4">
+        <Label fx:id="nameLabel" text="Sport name" styleClass="field-label"/>
+        <TextField fx:id="nameField" accessibleText="Sport name" promptText="e.g. Rugby"
+                   styleClass="underline-field"/>
+    </VBox>
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Label text="Player positions" styleClass="field-label"/>
+        <Label fx:id="countLabel" styleClass="pill, pill-lime" minWidth="-Infinity"/>
+    </HBox>
+    <ScrollPane fitToWidth="true" styleClass="clear-scroll" VBox.vgrow="ALWAYS" minHeight="90">
+        <GridPane fx:id="positionRows" styleClass="roster-rows" hgap="10" vgap="12">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="78"/>
+                <ColumnConstraints percentWidth="22"/>
+            </columnConstraints>
+        </GridPane>
+    </ScrollPane>
+    <HBox spacing="14" alignment="BOTTOM_LEFT">
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label fx:id="positionLabel" text="Position name" styleClass="field-label"/>
+            <TextField fx:id="positionField" accessibleText="Position name" promptText="e.g. Fly-half"
+                       styleClass="underline-field" onAction="#onAdd"/>
+        </VBox>
+        <Button text="Add" accessibleText="Add position to sport" styleClass="btn-ink" onAction="#onAdd"/>
+    </HBox>
+    <Label fx:id="errorLabel" styleClass="error" wrapText="true" maxWidth="Infinity" visible="false" managed="false"/>
+    <HBox spacing="12" styleClass="dialog-buttons">
+        <Button text="Close" accessibleText="Close without saving sport" styleClass="btn-outline"
+                cancelButton="true" onAction="#onClose"/>
+        <Button text="Save sport" styleClass="btn-lime" defaultButton="true" onAction="#onSave"/>
+    </HBox>
+</VBox>
