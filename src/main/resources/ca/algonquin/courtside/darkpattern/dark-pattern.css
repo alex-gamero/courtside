@@ -9,7 +9,8 @@
     -fx-background-radius: 2;
     -fx-border-color: transparent;
 }
-.dp-fineprint .check-box > .box > .mark { -fx-padding: 3; -fx-background-color: #F4F1EA; }
+.dp-fineprint .check-box > .box > .mark { -fx-padding: 3; -fx-background-color: transparent; }
+.dp-fineprint .check-box:selected > .box > .mark { -fx-background-color: #F4F1EA; }
 
 /* Ethical version: same size and colour as the rest of the dialog. */
 .dp-ethical { -fx-padding: 4 0 0 0; }
