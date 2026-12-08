@@ -1,0 +1,17 @@
+/* Lab 10 dark pattern module. Only loaded when DarkPatterns.ENABLED is true. */
+
+/* Dark version: 11px #A8A39A on cream is about 2.2:1, far under the 4.5:1 WCAG asks for. */
+.dp-fineprint { -fx-padding: 2 0 0 0; }
+.dp-fineprint .check-box { -fx-font-size: 11px; -fx-text-fill: #A8A39A; -fx-label-padding: 0 0 0 6; }
+.dp-fineprint .check-box > .box {
+    -fx-padding: 1;
+    -fx-background-color: #A8A39A;
+    -fx-background-radius: 2;
+    -fx-border-color: transparent;
+}
+.dp-fineprint .check-box > .box > .mark { -fx-padding: 3; -fx-background-color: #F4F1EA; }
+
+/* Ethical version: same size and colour as the rest of the dialog. */
+.dp-ethical { -fx-padding: 4 0 0 0; }
+.dp-ethical .check-box { -fx-font-size: 14px; -fx-font-weight: 600; -fx-text-fill: #15201A; }
+.dp-ethical .dp-help { -fx-font-size: 13px; -fx-text-fill: #656A60; -fx-padding: 0 0 0 28; }

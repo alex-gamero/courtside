@@ -1,6 +1,7 @@
 package ca.algonquin.courtside.ui;
 
 import ca.algonquin.courtside.dao.DataException;
+import ca.algonquin.courtside.darkpattern.DarkPatterns;
 import ca.algonquin.courtside.model.CaptainRole;
 import ca.algonquin.courtside.model.League;
 import ca.algonquin.courtside.model.Player;
@@ -97,6 +98,8 @@ public class RosterController {
             Parent root = loader.load();
             RosterController controller = loader.getController();
             controller.load(league, team);
+            // Lab 10 bonus: only adds the dark pattern checkbox when DarkPatterns.ENABLED is true.
+            DarkPatterns.attachToRoster(root);
 
             Stage dialog = new Stage();
             dialog.initOwner(owner);
@@ -299,6 +302,7 @@ public class RosterController {
                 Navigator.players.saveRoster(team.id(), removedIds, additions, updates, positionIds, draftRoles);
                 saved = true;
             }
+            DarkPatterns.rosterSaved(nameField.getScene().getRoot(), team.name(), draft);
             onClose();
         } catch (DataException e) {
             showError(e.getMessage());
