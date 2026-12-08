@@ -1,10 +1,12 @@
 package ca.algonquin.courtside.ui;
 
 import ca.algonquin.courtside.dao.DataException;
+import ca.algonquin.courtside.model.CaptainRole;
 import ca.algonquin.courtside.model.League;
 import ca.algonquin.courtside.model.Player;
 import ca.algonquin.courtside.model.Position;
 import ca.algonquin.courtside.model.Team;
+import ca.algonquin.courtside.model.TeamCaptain;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.HPos;
@@ -13,6 +15,9 @@ import javafx.scene.Scene;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Button;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -57,9 +62,15 @@ public class RosterController {
     @FXML private Label formTitle;
     @FXML private Button applyPlayerButton;
     @FXML private Button cancelEditButton;
+    @FXML private ToggleGroup roleGroup;
+    @FXML private RadioButton rolePlayer;
+    @FXML private RadioButton roleCaptain;
+    @FXML private RadioButton roleAlternate;
 
     private final List<Player> draft = new ArrayList<>();
     private final Map<Player, List<Position>> draftPositions = new LinkedHashMap<>();
+    /** Only players holding a role appear here. */
+    private final Map<Player, CaptainRole> draftRoles = new LinkedHashMap<>();
     private final Map<Position, CheckBox> positionChecks = new LinkedHashMap<>();
     private final Set<Integer> removedIds = new LinkedHashSet<>();
     private final Set<Integer> updatedIds = new LinkedHashSet<>();
@@ -111,6 +122,10 @@ public class RosterController {
         draft.addAll(Navigator.players.findByTeam(team.id()));
         for (Player player : draft) {
             draftPositions.put(player, Navigator.players.findPositions(player.id()));
+        }
+        for (TeamCaptain leader : Navigator.teams.findLeadership(team.id())) {
+            draft.stream().filter(player -> player.id() == leader.playerId()).findFirst()
+                    .ifPresent(player -> draftRoles.put(player, leader.role()));
         }
         for (Position position : Navigator.positions.findBySport(league.sport().id())) {
             CheckBox check = new CheckBox(position.name());
@@ -172,14 +187,19 @@ public class RosterController {
         }
 
         Player player = new Player(editing == null ? 0 : editing.id(), team.id(), name, studentNumber, email.isEmpty() ? null : email, jerseyNumber);
+        CaptainRole role = selectedRole();
         if (editing != null) {
             draft.remove(editing);
             draftPositions.remove(editing);
+            draftRoles.remove(editing);
             if (editing.id() != 0) updatedIds.add(editing.id());
         }
+        // One captain per team: appointing a new one returns the previous captain to the ranks.
+        if (role == CaptainRole.CAPTAIN) draftRoles.values().removeIf(CaptainRole.CAPTAIN::equals);
         draft.add(player);
         draftPositions.put(player, positionChecks.entrySet().stream()
                 .filter(entry -> entry.getValue().isSelected()).map(Map.Entry::getKey).toList());
+        if (role != null) draftRoles.put(player, role);
         resetForm();
         refreshRows();
         nameField.requestFocus();
@@ -197,6 +217,10 @@ public class RosterController {
         jerseyField.setText(player.jerseyNumber() == null ? "" : player.jerseyNumber().toString());
         List<Position> selected = draftPositions.getOrDefault(player, List.of());
         positionChecks.forEach((position, check) -> check.setSelected(selected.contains(position)));
+        CaptainRole role = draftRoles.get(player);
+        roleGroup.selectToggle(role == CaptainRole.CAPTAIN ? roleCaptain
+                : role == CaptainRole.ALTERNATE ? roleAlternate : rolePlayer);
+        updateCaptainHint();
         formTitle.setText("Editing " + player.name());
         applyPlayerButton.setText("Update player");
         applyPlayerButton.setAccessibleText("Update player in draft roster");
@@ -214,6 +238,8 @@ public class RosterController {
     private void resetForm() {
         editing = null;
         positionChecks.values().forEach(check -> check.setSelected(false));
+        roleGroup.selectToggle(rolePlayer);
+        updateCaptainHint();
         nameField.clear();
         studentField.clear();
         emailField.clear();
@@ -228,7 +254,24 @@ public class RosterController {
     private boolean hasInput() {
         return editing != null || !nameField.getText().isBlank() || !studentField.getText().isBlank()
                 || !emailField.getText().isBlank() || !jerseyField.getText().isBlank()
-                || positionChecks.values().stream().anyMatch(CheckBox::isSelected);
+                || positionChecks.values().stream().anyMatch(CheckBox::isSelected)
+                || !rolePlayer.isSelected();
+    }
+
+    private CaptainRole selectedRole() {
+        if (roleCaptain.isSelected()) return CaptainRole.CAPTAIN;
+        if (roleAlternate.isSelected()) return CaptainRole.ALTERNATE;
+        return null;
+    }
+
+    /** Warns, before it happens, that choosing Captain will replace the current one. */
+    private void updateCaptainHint() {
+        String current = draftRoles.entrySet().stream()
+                .filter(entry -> entry.getValue() == CaptainRole.CAPTAIN && entry.getKey() != editing)
+                .map(entry -> entry.getKey().name()).findFirst().orElse(null);
+        roleCaptain.setText(current == null ? "Captain (C)" : "Captain (C), replaces " + current);
+        roleCaptain.setAccessibleText("Team role: captain"
+                + (current == null ? "" : ". Replaces the current captain, " + current));
     }
 
     @FXML
@@ -244,7 +287,7 @@ public class RosterController {
                 for (Player player : draft) {
                     positionIds.put(player, draftPositions.get(player).stream().map(Position::id).toList());
                 }
-                Navigator.players.saveRoster(team.id(), removedIds, additions, updates, positionIds);
+                Navigator.players.saveRoster(team.id(), removedIds, additions, updates, positionIds, draftRoles);
                 saved = true;
             }
             onClose();
@@ -261,6 +304,7 @@ public class RosterController {
     private void refreshRows() {
         draft.sort(Comparator.comparing(Player::name, String.CASE_INSENSITIVE_ORDER));
         countLabel.setText(draft.size() + (draft.size() == 1 ? " player" : " players"));
+        updateCaptainHint();
         rosterRows.getChildren().clear();
         rosterRows.addRow(0, cell("Name", "field-label"), cell("Student #", "field-label"),
                 cell("Email", "field-label"), cell("Jersey #", "field-label"));
@@ -281,6 +325,8 @@ public class RosterController {
                 if (player == editing) resetForm();
                 draft.remove(player);
                 draftPositions.remove(player);
+                draftRoles.remove(player);
+                updateCaptainHint();
                 hideError();
                 refreshRows();
                 nameField.requestFocus();
@@ -292,7 +338,7 @@ public class RosterController {
             Region divider = new Region();
             divider.getStyleClass().add("roster-divider");
             rosterRows.add(divider, 0, row, 5, 1);
-            rosterRows.addRow(row + 1, cell(player.name(), "roster-name"),
+            rosterRows.addRow(row + 1, nameCell(player),
                     cell(player.studentNumber(), "roster-student"), cell(player.email(), "muted"),
                     cell(player.jerseyNumber() == null ? "—" : player.jerseyNumber().toString(), "roster-student"), actions);
             String positions = draftPositions.getOrDefault(player, List.of()).stream()
@@ -300,6 +346,21 @@ public class RosterController {
             rosterRows.add(cell("Positions: " + (positions.isEmpty() ? "Not assigned" : positions), "muted"),
                     0, row + 2, 5, 1);
         }
+    }
+
+    /** Player name, followed by a C or A badge for captains. */
+    private Region nameCell(Player player) {
+        Label name = cell(player.name(), "roster-name");
+        CaptainRole role = draftRoles.get(player);
+        if (role == null) return name;
+        Label badge = new Label(role.badge());
+        badge.getStyleClass().addAll("pill", "captain-badge",
+                role == CaptainRole.CAPTAIN ? "pill-lime" : "pill-grey");
+        badge.setMinWidth(Region.USE_PREF_SIZE);
+        badge.setAccessibleText(role.label());
+        HBox box = new HBox(6, name, badge);
+        box.setAlignment(Pos.CENTER_LEFT);
+        return box;
     }
 
     private Label cell(String text, String style) {

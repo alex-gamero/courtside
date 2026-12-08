@@ -1,5 +1,6 @@
 package ca.algonquin.courtside.dao;
 
+import ca.algonquin.courtside.model.CaptainRole;
 import ca.algonquin.courtside.model.Player;
 import ca.algonquin.courtside.model.PlayerPosition;
 import ca.algonquin.courtside.model.Position;
@@ -7,6 +8,8 @@ import ca.algonquin.courtside.model.Position;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +92,17 @@ public class PlayerDao {
     /** Applies edits in place so player IDs and captain appointments survive roster changes. */
     public void saveRoster(int teamId, Collection<Integer> removedIds, Collection<Player> addedPlayers,
                            Collection<Player> updatedPlayers, Map<Player, List<Integer>> positionIds) {
+        saveRoster(teamId, removedIds, addedPlayers, updatedPlayers, positionIds, null);
+    }
+
+    /**
+     * Same as above, and also replaces the team's captains in the same transaction.
+     * roles lists every player who should hold a role (new players included, keyed by their draft record);
+     * anyone left out loses theirs. Pass null to leave captain appointments unchanged.
+     */
+    public void saveRoster(int teamId, Collection<Integer> removedIds, Collection<Player> addedPlayers,
+                           Collection<Player> updatedPlayers, Map<Player, List<Integer>> positionIds,
+                           Map<Player, CaptainRole> roles) {
         try {
             SqlTransaction.run(conn, () -> {
                 List<Player> remaining = new ArrayList<>(findByTeam(teamId));
@@ -146,10 +160,23 @@ public class PlayerDao {
                         setPositions(player.id(), positionIds.getOrDefault(player, List.of()));
                     }
                 }
+                Map<Player, Integer> createdIds = new HashMap<>();
                 for (Player player : addedPlayers) {
                     if (player.teamId() != teamId) throw new DataException("Choose a player for this team.");
                     Player created = create(player);
+                    createdIds.put(player, created.id());
                     setPositions(created.id(), positionIds.getOrDefault(player, List.of()));
+                }
+                if (roles != null) {
+                    Map<Integer, CaptainRole> byId = new LinkedHashMap<>();
+                    roles.forEach((player, role) -> {
+                        int id = player.id() != 0 ? player.id() : createdIds.getOrDefault(player, 0);
+                        if (id == 0 || removedIds.contains(id)) {
+                            throw new DataException(player.name() + " must be on this roster to be a captain.");
+                        }
+                        byId.put(id, role);
+                    });
+                    new TeamDao(conn).setLeadership(teamId, byId);
                 }
                 return null;
             });

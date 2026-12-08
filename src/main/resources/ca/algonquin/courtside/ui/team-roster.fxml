@@ -43,6 +43,19 @@
             <FlowPane fx:id="positionChoices" hgap="18" vgap="10" accessibleText="Player positions"/>
         </ScrollPane>
     </VBox>
+    <VBox spacing="6">
+        <fx:define>
+            <ToggleGroup fx:id="roleGroup"/>
+        </fx:define>
+        <Label text="Team role" styleClass="field-label"/>
+        <FlowPane hgap="18" vgap="8" accessibleText="Team role">
+            <RadioButton fx:id="rolePlayer" text="Player" toggleGroup="$roleGroup" selected="true"
+                         accessibleText="Team role: player, no captaincy"/>
+            <RadioButton fx:id="roleCaptain" text="Captain (C)" toggleGroup="$roleGroup"/>
+            <RadioButton fx:id="roleAlternate" text="Alternate captain (A)" toggleGroup="$roleGroup"
+                         accessibleText="Team role: alternate captain"/>
+        </FlowPane>
+    </VBox>
     <HBox alignment="CENTER_RIGHT" spacing="12">
         <Button fx:id="cancelEditButton" text="Cancel edit" styleClass="btn-outline" onAction="#onCancelEdit"
                 visible="false" managed="false"/>

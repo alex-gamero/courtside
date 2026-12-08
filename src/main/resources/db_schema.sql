@@ -145,15 +145,21 @@ CREATE TABLE IF NOT EXISTS PlayerPosition (
 
 -- ============================================================
 -- 7. TEAM CAPTAIN
--- Each team may have zero or one captain.
--- The captain must be a player on that team.
+-- A team's leadership group: zero or one CAPTAIN plus any
+-- number of ALTERNATE captains (e.g. hockey's "A"s).
+-- Each appointee must be a player on that team, and a player
+-- holds at most one role per team.
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS TeamCaptain (
-                                           team_id INTEGER PRIMARY KEY,
+                                           team_id INTEGER NOT NULL,
                                            player_id INTEGER NOT NULL,
+                                           role TEXT NOT NULL DEFAULT 'CAPTAIN'
+                                           CHECK (role IN ('CAPTAIN', 'ALTERNATE')),
                                            appointed_at TEXT NOT NULL
                                            DEFAULT CURRENT_TIMESTAMP,
+
+                                           PRIMARY KEY (team_id, player_id),
 
                                            FOREIGN KEY (team_id)
     REFERENCES Team(id)
@@ -242,6 +248,11 @@ CREATE INDEX IF NOT EXISTS idx_playerposition_position
 
 CREATE INDEX IF NOT EXISTS idx_teamcaptain_player
     ON TeamCaptain(player_id);
+
+-- At most one (full) captain per team; alternates are unlimited.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_teamcaptain_one_captain
+    ON TeamCaptain(team_id)
+    WHERE role = 'CAPTAIN';
 
 CREATE INDEX IF NOT EXISTS idx_game_home
     ON Game(league_id, home_team_id);

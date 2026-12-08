@@ -167,6 +167,7 @@
 .roster-rows { -fx-padding: 6 6 12 0; }
 .roster-divider { -fx-background-color: -line; -fx-pref-height: 1px; }
 .roster-name { -fx-font-weight: bold; -fx-text-fill: -ink; }
+.captain-badge { -fx-padding: 1 7 1 7; -fx-font-size: 11px; -fx-font-weight: bold; }
 .roster-student { -fx-font-family: "Consolas"; -fx-text-fill: -ink; }
 .roster-dialog .btn-ink { -fx-background-color: -court-green; }
 
