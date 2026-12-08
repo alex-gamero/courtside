@@ -28,7 +28,10 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Region;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.control.ScrollPane;
 import javafx.stage.Modality;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
@@ -59,6 +62,7 @@ public class RosterController {
     @FXML private TextField jerseyField;
     @FXML private Label errorLabel;
     @FXML private FlowPane positionChoices;
+    @FXML private ScrollPane positionScroll;
     @FXML private Label formTitle;
     @FXML private Button applyPlayerButton;
     @FXML private Button cancelEditButton;
@@ -83,6 +87,8 @@ public class RosterController {
         nameLabel.setLabelFor(nameField);
         studentLabel.setLabelFor(studentField);
         emailLabel.setLabelFor(emailField);
+        // Wrap the checkboxes at the visible width, so the scroll pane is only as tall as their rows.
+        positionChoices.prefWrapLengthProperty().bind(positionScroll.widthProperty());
     }
 
     static boolean open(Window owner, League league, Team team) {
@@ -98,7 +104,10 @@ public class RosterController {
             dialog.setTitle(team.name() + " roster");
             dialog.setMinWidth(610);
             dialog.setMinHeight(560);
-            Scene scene = new Scene(root);
+            // Open at the FXML's preferred size, but never larger than the screen (e.g. 768px-tall laptops).
+            Rectangle2D screen = Screen.getPrimary().getVisualBounds();
+            Scene scene = new Scene(root, Math.min(root.prefWidth(-1), screen.getWidth() - 40),
+                    Math.min(root.prefHeight(-1), screen.getHeight() - 60));
             scene.getStylesheets().add(RosterController.class.getResource("courtside.css").toExternalForm());
             scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
                 if (event.getCode() == KeyCode.ESCAPE) {
