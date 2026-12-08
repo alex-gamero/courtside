@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 
 /** CRUD for the player table. A student can only be on one team per league. */
 public class PlayerDao {
@@ -35,6 +36,10 @@ public class PlayerDao {
             ps.executeUpdate();
             return player.withId(LeagueDao.generatedId(ps));
         } catch (SQLException e) {
+            if (String.valueOf(e.getMessage()).toLowerCase(java.util.Locale.ROOT)
+                    .contains("unique constraint failed: player.team_id, player.jersey_number")) {
+                throw new DataException("Jersey #" + player.jerseyNumber() + " is already taken on this team.", e);
+            }
             throw new DataException("Couldn't add the player.", e);
         }
     }
@@ -72,8 +77,47 @@ public class PlayerDao {
 
     /** Applies the draft as one transaction, preserving IDs and relationships of unchanged players. */
     public void saveRoster(int teamId, Collection<Integer> removedIds, Collection<Player> addedPlayers) {
+        saveRoster(teamId, removedIds, addedPlayers, Map.of());
+    }
+
+    /** Saves new players and their selected positions in the same roster transaction. */
+    public void saveRoster(int teamId, Collection<Integer> removedIds, Collection<Player> addedPlayers,
+                           Map<Player, List<Integer>> positionIds) {
+        saveRoster(teamId, removedIds, addedPlayers, List.of(), positionIds);
+    }
+
+    /** Applies edits in place so player IDs and captain appointments survive roster changes. */
+    public void saveRoster(int teamId, Collection<Integer> removedIds, Collection<Player> addedPlayers,
+                           Collection<Player> updatedPlayers, Map<Player, List<Integer>> positionIds) {
         try {
             SqlTransaction.run(conn, () -> {
+                List<Player> remaining = new ArrayList<>(findByTeam(teamId));
+                var updatedIds = new LinkedHashSet<Integer>();
+                for (Player player : updatedPlayers) {
+                    if (player.teamId() != teamId || !updatedIds.add(player.id()) || removedIds.contains(player.id())
+                            || remaining.stream().noneMatch(existing -> existing.id() == player.id())) {
+                        throw new DataException("That player no longer belongs to this roster.");
+                    }
+                }
+                remaining.removeIf(player -> removedIds.contains(player.id()) || updatedIds.contains(player.id()));
+                remaining.addAll(updatedPlayers);
+                remaining.addAll(addedPlayers);
+                var students = new LinkedHashSet<String>();
+                var jerseys = new LinkedHashSet<Integer>();
+                for (Player player : remaining) {
+                    validate(player);
+                    if (player.teamId() != teamId) throw new DataException("Choose a player for this team.");
+                    if (!students.add(player.studentNumber().trim())) {
+                        throw new DataException("This student is already on this team.");
+                    }
+                    if (player.jerseyNumber() != null && !jerseys.add(player.jerseyNumber())) {
+                        throw new DataException("Jersey #" + player.jerseyNumber() + " is already taken on this team.");
+                    }
+                }
+                for (Player player : updatedPlayers) {
+                    String other = findOtherTeamForStudent(teamId, player.studentNumber());
+                    if (other != null) throw new DataException("This student is already on " + other + ".");
+                }
                 try (PreparedStatement ps = conn.prepareStatement("DELETE FROM player WHERE id = ? AND team_id = ?")) {
                     for (int id : removedIds) {
                         ps.setInt(1, id);
@@ -81,9 +125,31 @@ public class PlayerDao {
                         ps.executeUpdate();
                     }
                 }
+                // Release edited jersey numbers first, allowing reassignment within the draft.
+                try (PreparedStatement ps = conn.prepareStatement("UPDATE Player SET jersey_number = NULL WHERE id = ? AND team_id = ?")) {
+                    for (Player player : updatedPlayers) {
+                        ps.setInt(1, player.id());
+                        ps.setInt(2, teamId);
+                        ps.executeUpdate();
+                    }
+                }
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "UPDATE Player SET name = ?, student_number = ?, email = ?, jersey_number = ? WHERE id = ? AND team_id = ?")) {
+                    for (Player player : updatedPlayers) {
+                        ps.setString(1, player.name().trim());
+                        ps.setString(2, player.studentNumber().trim());
+                        ps.setString(3, player.email());
+                        ps.setObject(4, player.jerseyNumber(), Types.INTEGER);
+                        ps.setInt(5, player.id());
+                        ps.setInt(6, teamId);
+                        if (ps.executeUpdate() != 1) throw new DataException("That player no longer belongs to this roster.");
+                        setPositions(player.id(), positionIds.getOrDefault(player, List.of()));
+                    }
+                }
                 for (Player player : addedPlayers) {
                     if (player.teamId() != teamId) throw new DataException("Choose a player for this team.");
-                    create(player);
+                    Player created = create(player);
+                    setPositions(created.id(), positionIds.getOrDefault(player, List.of()));
                 }
                 return null;
             });

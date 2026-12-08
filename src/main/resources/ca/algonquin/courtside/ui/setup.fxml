@@ -40,7 +40,7 @@
             </VBox>
             <VBox styleClass="field" spacing="6">
                 <Label fx:id="sportLabel" text="Sport" styleClass="field-label"/>
-                <ComboBox fx:id="sportBox" accessibleText="Sport" editable="true" maxWidth="Infinity" styleClass="underline-combo"/>
+                <ComboBox fx:id="sportBox" accessibleText="Sport" promptText="Choose a sport" maxWidth="Infinity" styleClass="underline-combo"/>
             </VBox>
             <VBox styleClass="field" spacing="6">
                 <Label fx:id="seasonLabel" text="Season" styleClass="field-label"/>

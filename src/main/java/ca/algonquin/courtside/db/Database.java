@@ -42,6 +42,12 @@ public final class Database implements AutoCloseable {
             connection.setAutoCommit(false);
             try {
                 executeScript("/db_schema.sql");
+                int version;
+                try (ResultSet rs = st.executeQuery("PRAGMA user_version")) {
+                    rs.next();
+                    version = rs.getInt(1);
+                }
+                if (version < 1) executeScript("/default_positions.sql");
                 try (ResultSet rs = st.executeQuery("PRAGMA foreign_key_check")) {
                     if (rs.next()) throw new SQLException("Database contains invalid references in " + rs.getString(1));
                 }

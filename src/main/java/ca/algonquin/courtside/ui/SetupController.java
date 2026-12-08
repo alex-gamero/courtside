@@ -3,6 +3,9 @@ package ca.algonquin.courtside.ui;
 import ca.algonquin.courtside.dao.DataException;
 import ca.algonquin.courtside.model.League;
 import ca.algonquin.courtside.model.Team;
+import ca.algonquin.courtside.model.Sport;
+import javafx.application.Platform;
+import javafx.util.StringConverter;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -25,7 +28,7 @@ public class SetupController {
     @FXML private Label leagueTitle;
     @FXML private Label leagueMeta;
     @FXML private TextField nameField;
-    @FXML private ComboBox<String> sportBox;
+    @FXML private ComboBox<Sport> sportBox;
     @FXML private ComboBox<String> seasonBox;
     @FXML private TextField locationField;
     @FXML private Label errorLabel;
@@ -42,6 +45,7 @@ public class SetupController {
 
     /** null while the league is new and not saved yet. */
     private League league;
+    private static final Sport NEW_SPORT = new Sport(0, "New sport...");
 
     @FXML
     private void initialize() {
@@ -52,7 +56,20 @@ public class SetupController {
         HBox brand = new HBox(12, new Logo(28, "#F4F1EA", "#15201A"), word, slash, leagueCrumb);
         brand.setAlignment(Pos.CENTER_LEFT);
         topBar.getChildren().add(0, brand);
-        sportBox.getItems().addAll("Volleyball", "Basketball", "Soccer", "Hockey", "Dodgeball", "Badminton");
+        sportBox.setConverter(new StringConverter<>() {
+            @Override public String toString(Sport sport) { return sport == null ? "" : sport.name(); }
+            @Override public Sport fromString(String name) { throw new UnsupportedOperationException(); }
+        });
+        sportBox.valueProperty().addListener((observable, previous, selected) -> {
+            if (selected == NEW_SPORT) {
+                Platform.runLater(() -> {
+                    sportBox.hide();
+                    sportBox.setValue(previous);
+                    Sport created = SportController.open(sportBox.getScene().getWindow());
+                    if (created != null) refreshSports(created);
+                });
+            }
+        });
         seasonBox.getItems().addAll("Fall 2026", "Winter 2027", "Summer 2027");
 
         // Screen readers read the label when a field gets focus.
@@ -72,6 +89,7 @@ public class SetupController {
 
     void load(League l) {
         league = l;
+        refreshSports(l == null ? null : l.sport());
         if (l == null) {
             leagueCrumb.setText("New league");
             leagueTitle.setText("New league");
@@ -83,7 +101,6 @@ public class SetupController {
             nameField.requestFocus();
         } else {
             nameField.setText(l.name());
-            sportBox.setValue(l.sportName());
             seasonBox.setValue(l.season());
             locationField.setText(l.location());
             refreshHeader();
@@ -94,8 +111,14 @@ public class SetupController {
     @FXML
     private void onSave() {
         hideError();
+        Sport sport = sportBox.getValue();
+        if (sport == null || sport == NEW_SPORT) {
+            showError("Choose a sport or create a new one.");
+            sportBox.requestFocus();
+            return;
+        }
         League edited = new League(league == null ? 0 : league.id(), nameField.getText(),
-                text(sportBox), text(seasonBox), locationField.getText());
+                sport, text(seasonBox), locationField.getText());
         try {
             if (league == null) {
                 league = Navigator.leagues.create(edited);
@@ -166,6 +189,16 @@ public class SetupController {
         leagueCrumb.setText(league.name());
         leagueTitle.setText(league.name());
         leagueMeta.setText(league.sportName() + "  ·  " + league.season() + "  ·  " + teams + " teams");
+    }
+
+    private void refreshSports(Sport selected) {
+        try {
+            sportBox.getItems().setAll(Navigator.sports.findAll());
+            sportBox.getItems().add(NEW_SPORT);
+            sportBox.setValue(selected);
+        } catch (DataException e) {
+            showError(e.getMessage());
+        }
     }
 
     private void refreshTeams() {
