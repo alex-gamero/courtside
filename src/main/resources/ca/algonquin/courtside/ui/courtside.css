@@ -61,6 +61,7 @@
 .field-label { -fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: -muted; }
 .teams-header, .add-team { -fx-alignment: center-left; }
 .team-tile { -fx-background-color: white; -fx-background-radius: 16; -fx-padding: 14 16 16 16; }
+.team-tile .team-action { -fx-font-size: 12px; -fx-padding: 8 10; -fx-background-radius: 10; -fx-border-radius: 10; -fx-cursor: hand; }
 .count-pill { -fx-padding: 2 9 2 9; -fx-font-size: 11px; }
 .tile-number { -fx-font-family: "Big Shoulders Display Thin Black"; -fx-font-size: 36px; -fx-text-fill: -court-green; }
 .tile-name { -fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: -ink; }
@@ -162,6 +163,7 @@
 .summary-text { -fx-text-fill: -ink; }
 
 /* ---------- M2b Team roster ---------- */
+.roster-list-card { -fx-padding: 16; }
 .roster-rows { -fx-padding: 6 6 12 0; }
 .roster-divider { -fx-background-color: -line; -fx-pref-height: 1px; }
 .roster-name { -fx-font-weight: bold; -fx-text-fill: -ink; }

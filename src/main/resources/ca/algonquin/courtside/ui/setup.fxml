@@ -56,7 +56,7 @@
             <Hyperlink text="← All leagues" styleClass="back-link" onAction="#onBack"/>
         </VBox>
 
-        <VBox spacing="18" HBox.hgrow="ALWAYS">
+        <VBox spacing="18" HBox.hgrow="ALWAYS" minWidth="0">
             <HBox spacing="12" styleClass="teams-header">
                 <Label text="Teams" styleClass="card-title"/>
                 <Label fx:id="teamCount" styleClass="pill, pill-lime, count-pill"/>

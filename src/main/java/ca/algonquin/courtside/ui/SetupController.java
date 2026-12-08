@@ -226,23 +226,30 @@ public class SetupController {
         Label players = new Label(playerCount(team));
         players.getStyleClass().add("muted");
 
-        Hyperlink roster = new Hyperlink("Players");
-        roster.getStyleClass().add("tile-link-main");
+        Button roster = new Button("Players");
+        roster.getStyleClass().add("btn-ink");
         roster.setAccessibleText("Players on " + team.name());
         roster.setOnAction(e -> openRoster(team, players));
-        Hyperlink rename = new Hyperlink("Rename");
+        Button rename = new Button("Rename");
+        rename.setAccessibleText("Rename " + team.name());
         rename.setOnAction(e -> rename(team));
-        Hyperlink remove = new Hyperlink("Remove");
+        Button remove = new Button("Remove");
+        remove.setAccessibleText("Remove " + team.name());
         remove.setOnAction(e -> remove(team));
-        for (Hyperlink h : new Hyperlink[]{rename, remove}) h.getStyleClass().add("tile-link");
-        HBox links = new HBox(14, roster, rename, remove);
+        for (Button button : new Button[]{rename, remove}) button.getStyleClass().add("btn-outline");
+        for (Button button : new Button[]{roster, rename, remove}) {
+            button.getStyleClass().add("team-action");
+            button.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        }
+        HBox links = new HBox(8, roster, rename, remove);
         VBox.setMargin(links, new Insets(10, 0, 0, 0));
 
         VBox tile = new VBox(2, num, name, players, links);
         tile.getStyleClass().add("team-tile");
-        // Four tiles per row that stretch with the window, like the Figma grid.
-        tile.prefWidthProperty().bind(teamTiles.widthProperty().subtract(3 * teamTiles.getHgap() + 1).divide(4));
-        tile.setMinWidth(170);
+        // Keep actions readable; FlowPane wraps whole cards as the viewport narrows.
+        tile.setMinWidth(280);
+        tile.setPrefWidth(280);
+        tile.setMaxWidth(280);
         return tile;
     }
 

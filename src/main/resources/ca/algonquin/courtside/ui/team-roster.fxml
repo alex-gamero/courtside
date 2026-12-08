@@ -9,9 +9,11 @@
         <Label fx:id="teamLabel" styleClass="dialog-title" wrapText="true"/>
         <Label fx:id="countLabel" styleClass="pill, pill-lime" minWidth="-Infinity"/>
     </HBox>
-    <ScrollPane fitToWidth="true" styleClass="clear-scroll" VBox.vgrow="ALWAYS" minHeight="90">
-        <GridPane fx:id="rosterRows" styleClass="roster-rows" hgap="10" vgap="12"/>
-    </ScrollPane>
+    <VBox styleClass="card, roster-list-card" VBox.vgrow="ALWAYS">
+        <ScrollPane fitToWidth="true" styleClass="clear-scroll" VBox.vgrow="ALWAYS" minHeight="90">
+            <GridPane fx:id="rosterRows" styleClass="roster-rows" hgap="10" vgap="12"/>
+        </ScrollPane>
+    </VBox>
     <Label fx:id="formTitle" text="Add player" styleClass="field-label" wrapText="true"/>
     <HBox spacing="14" alignment="BOTTOM_LEFT">
         <VBox spacing="4" HBox.hgrow="ALWAYS">
